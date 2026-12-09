@@ -101,7 +101,7 @@ function summary_(date, d) {
   let rev = 0, buy = 0;
   for (const it of (d.items || [])) {
     const r = (d.rows && d.rows[it.id]) || {};
-    rev += n(r.s) * n(it.p);
+    rev += n(r.s) * n(it.p) + n(r.m);
     buy += n(r.b) * n(it.c);
   }
   const misc = n(d.misc);

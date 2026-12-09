@@ -28,6 +28,7 @@ main{max-width:720px;margin:0 auto;padding:0 max(4vw,14px) 60px}
 .kp b{font-weight:700;white-space:nowrap}
 .st{font-size:13px;color:var(--mut);margin:10px 0 0;min-height:20px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row.s2{grid-template-columns:minmax(0,1fr) 80px 92px}
 .row.h{font-size:13px;color:var(--mut);padding:10px 0 4px}
 .nm{font-weight:700;font-size:18px}.nm small{display:block;font-weight:400;font-size:13px;color:var(--mut);white-space:nowrap}
 .warn{color:var(--red2)}
@@ -74,7 +75,7 @@ details.buy summary{display:flex;justify-content:space-between;align-items:cente
 details.buy summary::-webkit-details-marker{display:none}
 details.buy summary::after{content:"＋ 展開";font-size:14px;font-weight:700;color:var(--red2)}
 details.buy[open] summary::after{content:"－ 收起"}
-@media(max-width:400px){.row{grid-template-columns:minmax(0,1fr) 104px}.prow{grid-template-columns:minmax(0,1fr) 72px 72px 48px}}
+@media(max-width:400px){.row{grid-template-columns:minmax(0,1fr) 104px}.row.s2{grid-template-columns:minmax(0,1fr) 70px 84px}.prow{grid-template-columns:minmax(0,1fr) 72px 72px 48px}}
 </style></head><body>
 <header><h1>二哥鮮牛肉記帳</h1>
 <nav><button data-t="day" class="on">記帳</button><button data-t="rep">報表</button><button data-t="set">價目</button></nav></header>
@@ -96,7 +97,8 @@ details.buy[open] summary::after{content:"－ 收起"}
  <div id="banner" class="banner" hidden></div>
  <p class="st" id="status">連線中…</p>
  <h2>銷售</h2>
- <div class="row h"><span>品項（每台斤售價）</span><span style="text-align:right">賣出 台斤</span></div>
+ <p class="note">秤重賣的填台斤；包好或切片只知道金額的，填在「金額」欄，兩欄可以同一天都有。</p>
+ <div class="row h s2"><span>品項（每台斤售價）</span><span style="text-align:right">台斤</span><span style="text-align:right">金額</span></div>
  <div id="rowsS"></div>
  <details class="buy" id="buyBox"><summary><span>進貨 <small id="buySum" style="font-size:15px;font-weight:500;color:var(--mut)"></small></span></summary>
  <p class="note">有進貨的日子再打開來填就好。</p>
@@ -115,6 +117,7 @@ details.buy[open] summary::after{content:"－ 收起"}
  <div class="hero"><div class="lbl" id="hLbl"></div><div class="v" id="hVal"></div><div class="eq" id="eq"></div></div>
  <h2>每日營業額</h2><div class="bars" id="bars"></div>
  <h2>各品項</h2><div class="scroll"><table id="itab"></table></div>
+ <p class="note" id="knote" hidden>* 只填金額的部分，用「金額 ÷ 當時售價」換算成台斤，毛利也照這樣算。</p>
 </section>
 <section id="set" hidden>
  <h2>價目表</h2>
@@ -191,16 +194,17 @@ async function load(first){
 /* ---------- day ---------- */
 function dayItems(d){return d&&d.items?d.items:S.items}
 function calc(d){let rev=0,buy=0,cogs=0;const per={};
- for(const it of dayItems(d)){const r=(d&&d.rows&&d.rows[it.id])||{};const s=num(r.s),b=num(r.b);
-  rev+=s*it.p;buy+=b*it.c;cogs+=s*it.c;per[it.id]={n:it.n,s,b,rev:s*it.p,gm:s*(it.p-it.c)}}
+ for(const it of dayItems(d)){const r=(d&&d.rows&&d.rows[it.id])||{};const s=num(r.s),m=num(r.m),b=num(r.b);
+  const kg=s+(it.p?m/it.p:0),ir=s*it.p+m;
+  rev+=ir;buy+=b*it.c;cogs+=kg*it.c;per[it.id]={n:it.n,s:kg,b,rev:ir,gm:ir-kg*it.c}}
  const misc=d?num(d.misc):0;return{rev,buy,cogs,misc,net:rev-buy-misc,per}}
 function renderDay(){
  $('#dDate').value=cur;const d=days[cur];const items=dayItems(d);
  const rw=(it,k)=>{const r=(d&&d.rows&&d.rows[it.id])||{};const pv=k==='s'?it.p:it.c;
   const pr=pv?`$${pv}／斤`:`<span class="warn">未設定${k==='s'?'售價':'成本'}</span>`;
   return `<div class="row" data-id="${esc(it.id)}" data-k="${k}"><div class="nm">${esc(it.n)}<small>${pr}</small><div class="amt" data-a></div></div>
-  <input type="number" inputmode="decimal" step="0.1" min="0" data-k="${k}" value="${r[k]??''}" placeholder="0" aria-label="${esc(it.n)} ${k==='s'?'賣出':'進貨'}台斤"></div>`};
- $('#rowsS').innerHTML=items.map(it=>rw(it,'s')).join('');
+  <input type="number" inputmode="decimal" step="0.1" min="0" data-k="${k}" value="${r[k]??''}" placeholder="斤" aria-label="${esc(it.n)} ${k==='s'?'賣出':'進貨'}台斤">${k==='s'?`<input type="number" inputmode="numeric" step="1" min="0" data-k="m" value="${r.m??''}" placeholder="$" aria-label="${esc(it.n)} 賣出金額">`:''}</div>`};
+ $('#rowsS').innerHTML=items.map(it=>rw(it,'s')).join('').replaceAll('class="row"','class="row s2"');
  $('#rowsB').innerHTML=items.map(it=>rw(it,'b')).join('');
  $('#buyBox').open=items.some(it=>d&&d.rows&&d.rows[it.id]&&num(d.rows[it.id].b)>0);
  $('#misc').value=d&&d.misc!=null&&d.misc!==''?d.misc:'';$('#miscNote').value=d?d.miscNote||'':'';$('#note').value=d?d.note||'':'';
@@ -211,7 +215,7 @@ function totals(){const c=calc(days[cur]);
  $('#tRev').innerHTML=money(c.rev)+'<small>'+(cur===ds(new Date())?'今日':'當日')+'營業額</small>';
  $('#tBuy').textContent=money(c.buy);$('#tMisc').textContent=money(c.misc);$('#tNet').textContent=money(c.net);
  for(const row of document.querySelectorAll('#day .row[data-id]')){const p=c.per[row.dataset.id];const it=dayItems(days[cur]).find(x=>x.id===row.dataset.id);
-  row.querySelector('[data-a]').textContent=!p?'':row.dataset.k==='s'?(p.s?`賣 ${money(p.rev)}`:''):(p.b&&it?`進 ${money(p.b*it.c)}`:'')}
+  row.querySelector('[data-a]').textContent=!p?'':row.dataset.k==='s'?(p.rev?`賣 ${money(p.rev)}`:''):(p.b&&it?`進 ${money(p.b*it.c)}`:'')}
  $('#buySum').textContent=c.buy?money(c.buy):''}
 function edit(){if(!ready)return;const prev=days[cur];
  const d={date:cur,items:prev&&prev.items?prev.items:S.items.map(x=>({...x})),rows:{},misc:$('#misc').value===''?'':num($('#misc').value),miscNote:$('#miscNote').value,note:$('#note').value,at:Date.now()};
@@ -239,9 +243,9 @@ function renderRep(){const{s,e,lbl}=range();$('#pLbl').textContent=lbl;
  const mx=Math.max(1,...rows.map(r=>r[1]));
  $('#bars').innerHTML=rows.length?rows.map(([dt,v])=>{const d=pd(dt);return `<div class="bar"><span>${d.getMonth()+1}/${d.getDate()}（${WK[d.getDay()]}）</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><span>${money(v)}</span></div>`}).join(''):'<p class="empty">這段期間還沒有記帳資料</p>';
  const ks=Object.keys(per).filter(k=>per[k].s||per[k].b);
- $('#itab').innerHTML=ks.length?`<thead><tr><th>品項</th><th>賣出(斤)</th><th>進貨(斤)</th><th>營業額</th><th>毛利</th></tr></thead><tbody>`+
+ $('#itab').innerHTML=ks.length?`<thead><tr><th>品項</th><th>賣出(斤)*</th><th>進貨(斤)</th><th>營業額</th><th>毛利</th></tr></thead><tbody>`+
   ks.sort((a,b)=>per[b].rev-per[a].rev).map(k=>{const p=per[k];return `<tr><td>${esc(k)}</td><td>${+p.s.toFixed(1)}</td><td>${+p.b.toFixed(1)}</td><td>${money(p.rev)}</td><td>${money(p.gm)}</td></tr>`}).join('')+'</tbody>':'';
-}
+ $('#knote').hidden=!ks.length}
 for(const b of document.querySelectorAll('.seg .btn'))b.onclick=()=>{mode=b.dataset.m;for(const x of document.querySelectorAll('.seg .btn'))x.classList.toggle('on',x===b);renderRep()};
 $('#pPrev').onclick=()=>{const a=pd(anchor);mode==='week'?a.setDate(a.getDate()-7):a.setMonth(a.getMonth()-1,1);anchor=ds(a);renderRep()};
 $('#pNext').onclick=()=>{const a=pd(anchor);mode==='week'?a.setDate(a.getDate()+7):a.setMonth(a.getMonth()+1,1);anchor=ds(a);renderRep()};
