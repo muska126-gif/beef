@@ -33,8 +33,8 @@ main{max-width:720px;margin:0 auto;padding:0 max(4vw,14px) 60px}
 .row.h{font-size:13px;color:var(--mut);padding:10px 0 4px}
 .nm{font-weight:700;font-size:18px}.nm small{display:block;font-weight:400;font-size:13px;color:var(--mut);white-space:nowrap}
 .warn{color:var(--red2)}
-input[type=number],input[type=text]{width:100%;font:500 17px "Noto Sans TC",system-ui,sans-serif;padding:8px 10px;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right}
-input[type=text]{text-align:left}
+input[type=number],input[type=text],input[type=password]{width:100%;font:500 17px "Noto Sans TC",system-ui,sans-serif;padding:8px 10px;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right}
+input[type=text],input[type=password]{text-align:left}
 input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 input:disabled{opacity:.5}
 .amt{font-size:13px;color:var(--mut);text-align:right;margin-top:2px;white-space:nowrap}
@@ -79,7 +79,7 @@ details.buy[open] summary::after{content:"－ 收起"}
 @media(max-width:400px){.row{grid-template-columns:minmax(0,1fr) 104px}.row.s2{grid-template-columns:minmax(0,1fr) 70px 84px}.prow{grid-template-columns:minmax(0,1fr) 72px 72px 48px}}
 </style></head><body>
 <header><h1>二哥鮮牛肉記帳<span id="bookName"></span></h1>
-<nav><button data-t="day" class="on">記帳</button><button data-t="rep">報表</button><button data-t="set">價目</button></nav></header>
+<nav><button data-t="day" class="on">記帳</button><button data-t="rep">報表</button><button data-t="set">🔒 設定</button></nav></header>
 <main>
 <section id="setup" class="setup" hidden>
  <h2>還沒連上家裡的帳本</h2>
@@ -120,7 +120,14 @@ details.buy[open] summary::after{content:"－ 收起"}
  <h2>各品項</h2><div class="scroll"><table id="itab"></table></div>
  <p class="note" id="knote" hidden>* 只填金額的部分，用「金額 ÷ 當時售價」換算成台斤，毛利也照這樣算。</p>
 </section>
+<section id="lock" class="setup" hidden>
+ <h2>管理者設定</h2>
+ <p class="note">價目、固定支出、攤位名稱和分享連結都在這裡，需要密碼才能進入。</p>
+ <input type="password" id="pwIn" inputmode="numeric" placeholder="請輸入密碼" autocomplete="off">
+ <button class="btn solid" id="pwGo" style="margin-top:8px">進入</button> <span class="st warn" id="pwErr"></span>
+</section>
 <section id="set" hidden>
+ <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" id="lockBtn">🔒 離開並上鎖</button></div>
  <h2>攤位名稱</h2>
  <p class="note">每個攤位用自己的帳本（各自一份 Google 試算表）。名稱會顯示在最上面，避免記錯本。</p>
  <input type="text" id="nameIn" placeholder="例如：東門攤">
@@ -288,9 +295,15 @@ $('#shareBtn').onclick=async()=>{const url=shareLink();
 $('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(shareLink());$('#shareSt').textContent='已複製，貼到 LINE 傳給家人就可以了'}catch(e){$('#shareSt').textContent=shareLink()}};
 
 /* ---------- tabs ---------- */
+const ADMIN_PW='8888'; /* 只防誤按，不是真正的安全保護（程式碼是公開的） */
+let unlocked=sessionStorage.getItem('beef_admin')==='1';
 function tab(t){for(const b of document.querySelectorAll('nav button'))b.classList.toggle('on',b.dataset.t===t);
- for(const s of ['day','rep','set'])$('#'+s).hidden=s!==t;if(t==='rep')renderRep();if(t==='day')renderDay();if(t==='set')renderSet()}
+ const sec=t==='set'&&!unlocked?'lock':t;
+ for(const s of ['day','rep','set','lock'])$('#'+s).hidden=s!==sec;if(sec==='lock'){$('#pwIn').value='';$('#pwErr').textContent='';setTimeout(()=>$('#pwIn').focus(),50)}if(t==='rep')renderRep();if(t==='day')renderDay();if(t==='set')renderSet()}
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>tab(b.dataset.t);
+function tryPw(){if($('#pwIn').value===ADMIN_PW){unlocked=true;sessionStorage.setItem('beef_admin','1');tab('set')}else{$('#pwErr').textContent='密碼不對';$('#pwIn').value=''}}
+$('#pwGo').onclick=tryPw;$('#pwIn').addEventListener('keydown',e=>{if(e.key==='Enter')tryPw()});
+$('#lockBtn').onclick=()=>{unlocked=false;sessionStorage.removeItem('beef_admin');tab('day')};
 
 /* ---------- boot ---------- */
 if(!API){
