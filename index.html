@@ -13,6 +13,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 header{background:var(--red);color:#fff;padding:14px max(4vw,14px) 0}
+h1 span{font-size:16px;font-weight:700;color:var(--acc);margin-left:8px}
 h1{margin:0;font-size:22px;font-weight:900;letter-spacing:.02em}
 nav{display:flex;gap:4px;margin-top:10px}
 nav button{flex:1;background:transparent;color:#fff;border:0;border-bottom:4px solid transparent;font:700 16px "Noto Sans TC",system-ui,sans-serif;padding:10px 0;min-height:44px;cursor:pointer;opacity:.75}
@@ -40,7 +41,7 @@ input:disabled{opacity:.5}
 h2{font-size:20px;font-weight:900;margin:24px 0 6px}
 .misc{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;margin-top:8px}
 .btn{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--red2);background:transparent;color:var(--red2);font:700 15px "Noto Sans TC",system-ui,sans-serif;cursor:pointer}
-.btn.del{border-color:var(--line);color:var(--mut);padding:0 10px}
+.btn.del{border-color:var(--line);color:var(--mut);padding:0 4px;white-space:nowrap;font-size:14px}
 .btn.del.arm{border-color:var(--red2);color:var(--red2)}
 .btn.solid{background:var(--red2);color:#fff}
 .seg{display:flex;gap:6px;margin:16px 0 0}
@@ -77,7 +78,7 @@ details.buy summary::after{content:"＋ 展開";font-size:14px;font-weight:700;c
 details.buy[open] summary::after{content:"－ 收起"}
 @media(max-width:400px){.row{grid-template-columns:minmax(0,1fr) 104px}.row.s2{grid-template-columns:minmax(0,1fr) 70px 84px}.prow{grid-template-columns:minmax(0,1fr) 72px 72px 48px}}
 </style></head><body>
-<header><h1>二哥鮮牛肉記帳</h1>
+<header><h1>二哥鮮牛肉記帳<span id="bookName"></span></h1>
 <nav><button data-t="day" class="on">記帳</button><button data-t="rep">報表</button><button data-t="set">價目</button></nav></header>
 <main>
 <section id="setup" class="setup" hidden>
@@ -120,6 +121,9 @@ details.buy[open] summary::after{content:"－ 收起"}
  <p class="note" id="knote" hidden>* 只填金額的部分，用「金額 ÷ 當時售價」換算成台斤，毛利也照這樣算。</p>
 </section>
 <section id="set" hidden>
+ <h2>攤位名稱</h2>
+ <p class="note">每個攤位用自己的帳本（各自一份 Google 試算表）。名稱會顯示在最上面，避免記錯本。</p>
+ <input type="text" id="nameIn" placeholder="例如：東門攤">
  <h2>價目表</h2>
  <p class="note">單位都是每台斤的價格。改價格只會影響之後新記的日子，已記過的日子保留當時的價格。</p>
  <div class="prow" style="font-size:13px;color:var(--mut)"><span>品項</span><span style="text-align:right">進貨價</span><span style="text-align:right">售價</span><span></span></div>
@@ -134,6 +138,12 @@ details.buy[open] summary::after{content:"－ 收起"}
  <p class="note">把這個連結用 LINE 傳給家人，他們點開就會連到同一本帳。連結請只給家人。</p>
  <div class="share"><button class="btn solid" id="shareBtn">傳連結給家人</button><button class="btn" id="copyBtn">複製連結</button></div>
  <p class="st" id="shareSt"></p>
+ <h2>帳本</h2>
+ <div id="booksBox" hidden><p class="note">這支手機開過的帳本，點一下切換：</p><div class="share" id="books"></div></div>
+ <details style="margin-top:10px"><summary class="note" style="cursor:pointer">＋ 連上另一個攤位的帳本</summary>
+ <p class="note">貼上那個攤位 Google 試算表的網頁應用程式網址（https://script.google.com/ 開頭）。</p>
+ <input type="text" id="api2" placeholder="https://script.google.com/macros/s/.../exec">
+ <button class="btn" id="api2Go" style="margin-top:8px">連上</button> <span class="st warn" id="api2Err"></span></details>
 </section>
 </main>
 <script>
@@ -157,15 +167,16 @@ let API=null;
  if(okUrl(fromHash)){API=fromHash;LS.set('beef_api',API)}else if(okUrl(LS.get('beef_api')))API=LS.get('beef_api')}
 const shareLink=()=>location.origin+location.pathname+'#k='+encodeURIComponent(API);
 
-const cache=LS.get('beef_cache')||{};
+const TAG=API?API.slice(-30):'none';
+const cache=LS.get('beef_cache_'+TAG)||{};
 let S=cache.settings||JSON.parse(JSON.stringify(DEF)),days=cache.days||{},cur=ds(new Date());
 let ready=!!cache.days,setReady=!!cache.settings;
 let mode='week',anchor=cur;
-const saveCache=()=>LS.set('beef_cache',{settings:S,days});
+const saveCache=()=>LS.set('beef_cache_'+TAG,{settings:S,days});
 
 /* ---------- storage (Google 試算表) ---------- */
-const q=LS.get('beef_pending')||{};let busy={};
-const persistQ=()=>LS.set('beef_pending',q);
+const q=LS.get('beef_pending_'+TAG)||{};let busy={};
+const persistQ=()=>LS.set('beef_pending_'+TAG,q);
 function save(path,obj){q[path]=obj;persistQ();saveCache();if(busy[path])return;flush(path)}
 async function flush(path){if(!q[path])return;const obj=q[path];busy[path]=true;st(path,'儲存中…');
  let ok=false;
@@ -179,7 +190,8 @@ function st(path,t){(path==='settings/main'?$('#sStatus'):$('#status')).textCont
 
 async function load(first){
  let j;try{const r=await fetch(API+'?a=all&t='+Date.now());j=await r.json()}catch(e){if(first)$('#status').textContent=ready?'目前連不上雲端，先顯示上次的資料':'連不上雲端，請檢查網路後重新打開頁面';return}
- if(j.settings&&!busy['settings/main']&&!q['settings/main']){S={items:(j.settings.items||[]).map(x=>({...x})),fixed:(j.settings.fixed||[]).map(x=>({...x}))}}
+ if(j.settings&&!busy['settings/main']&&!q['settings/main']){S={name:j.settings.name||'',items:(j.settings.items||[]).map(x=>({...x})),fixed:(j.settings.fixed||[]).map(x=>({...x}))}}
+ showName();
  const nd={...(j.days||{})};
  for(const k in q)if(k.startsWith('days/'))nd[k.slice(5)]=q[k];
  const pend=busy['days/'+cur]||q['days/'+cur]||edit.t;if(pend&&days[cur])nd[cur]=days[cur];
@@ -251,12 +263,19 @@ $('#pPrev').onclick=()=>{const a=pd(anchor);mode==='week'?a.setDate(a.getDate()-
 $('#pNext').onclick=()=>{const a=pd(anchor);mode==='week'?a.setDate(a.getDate()+7):a.setMonth(a.getMonth()+1,1);anchor=ds(a);renderRep()};
 
 /* ---------- settings ---------- */
+function showName(){const n=S.name||'';$('#bookName').textContent=n?'｜'+n:'';document.title=n?n+'｜二哥記帳':'二哥鮮牛肉記帳';
+ if(API){const bk=LS.get('beef_books')||{};bk[API]=n||bk[API]||'未命名帳本';LS.set('beef_books',bk);
+  const ks=Object.keys(bk);$('#booksBox').hidden=ks.length<2;
+  $('#books').innerHTML=ks.map(u=>u===API?`<span class="btn solid" style="display:inline-flex;align-items:center">${esc(bk[u])}（目前）</span>`:`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(location.pathname+'#k='+encodeURIComponent(u))}" onclick="setTimeout(()=>location.reload(),0)">${esc(bk[u])}</a>`).join('')}}
 function renderSet(){const dis=setReady?'':'disabled';
+ if(document.activeElement!==$('#nameIn'))$('#nameIn').value=S.name||'';$('#nameIn').disabled=!setReady;
  $('#plist').innerHTML=S.items.map((it,i)=>`<div class="prow" data-i="${i}"><input type="text" data-f="n" value="${esc(it.n)}" aria-label="品項名稱" ${dis}><input type="number" inputmode="numeric" data-f="c" value="${it.c||''}" placeholder="0" aria-label="進貨價" ${dis}><input type="number" inputmode="numeric" data-f="p" value="${it.p||''}" placeholder="0" aria-label="售價" ${dis}><button class="btn del" data-del="${i}" ${dis}>刪除</button></div>`).join('');
  $('#flist').innerHTML=S.fixed.map((f,i)=>`<div class="frow" data-i="${i}"><input type="text" data-f="n" value="${esc(f.n)}" aria-label="支出名稱" ${dis}><input type="number" inputmode="numeric" data-f="a" value="${f.a||''}" placeholder="每月金額" ${dis}><button class="btn del" data-fdel="${i}" ${dis}>刪除</button></div>`).join('');
  $('#addItem').disabled=$('#addFix').disabled=!setReady}
-function saveSet(){clearTimeout(saveSet.t);saveSet.t=setTimeout(()=>save('settings/main',{items:S.items,fixed:S.fixed,at:Date.now()}),800)}
-$('#set').addEventListener('input',e=>{const r=e.target.closest('.prow,.frow');if(!r)return;const f=e.target.dataset.f;
+function saveSet(){clearTimeout(saveSet.t);saveSet.t=setTimeout(()=>save('settings/main',{name:S.name||'',items:S.items,fixed:S.fixed,at:Date.now()}),800)}
+$('#api2Go').onclick=()=>{const u=$('#api2').value.trim();if(!okUrl(u)){$('#api2Err').textContent='網址格式不對';return}location.hash='k='+encodeURIComponent(u);location.reload()};
+$('#nameIn').addEventListener('input',e=>{S.name=e.target.value.trim();showName();saveSet()});
+$('#set').addEventListener('input',e=>{if(e.target.id==='nameIn')return;const r=e.target.closest('.prow,.frow');if(!r)return;const f=e.target.dataset.f;
  const o=r.classList.contains('prow')?S.items[r.dataset.i]:S.fixed[r.dataset.i];o[f]=f==='n'?e.target.value:num(e.target.value);saveSet()});
 $('#set').addEventListener('click',e=>{const b=e.target.closest('[data-del],[data-fdel]');if(!b)return;
  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='確定?';setTimeout(()=>{b.classList.remove('arm');b.textContent='刪除'},3000);return}
@@ -281,7 +300,7 @@ if(!API){
   location.hash='k='+encodeURIComponent(u);location.reload()};
 }else{
  if(location.hash.indexOf('k=')<0)history.replaceState(null,'',shareLink());
- renderDay();renderSet();
+ showName();renderDay();renderSet();
  for(const k in q)flush(k);
  load(true);
  setInterval(()=>{if(document.visibilityState==='visible')load(false)},30000);
