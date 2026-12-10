@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="二哥記帳">
+<meta name="theme-color" content="#8e1b1b">
+<title>二哥鮮牛肉記帳</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%238e1b1b'/%3E%3Ctext x='50' y='70' font-size='60' text-anchor='middle' fill='%23e8b100' font-family='sans-serif' font-weight='900'%3E牛%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151112);--ink:light-dark(#1d1414,#f3ecea);--mut:light-dark(#6e5f5d,#b6a8a5);--red:light-dark(#8e1b1b,#6d1414);--red2:light-dark(#b3261e,#e26a5f);--acc:#e8b100;--line:light-dark(#eadedc,#3a2e2e);--card:light-dark(#faf6f5,#1f1819);--ok:light-dark(#1d6b3a,#7fd39b);--blue:light-dark(#1f5aa6,#8fb8ef);--hi:light-dark(#fff6d6,#3a3115)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{background:var(--red);color:#fff;padding:12px max(4vw,14px) 0}
+h1 span{font-size:16px;font-weight:700;color:var(--acc);margin-left:8px}
+h1{margin:0;font-size:20px;font-weight:900;letter-spacing:.02em}
+nav{display:flex;gap:2px;margin-top:6px}
+nav button{flex:1;background:transparent;color:#fff;border:0;border-bottom:4px solid transparent;font:700 16px "Noto Sans TC",system-ui,sans-serif;padding:8px 0;min-height:44px;cursor:pointer;opacity:.75;white-space:nowrap}
+nav button.on{opacity:1;border-color:var(--acc)}
+main{max-width:720px;margin:0 auto;padding:0 max(4vw,14px) 60px}
+.sum{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;margin:0 calc(-1*max(4vw,14px));padding:10px max(4vw,14px) 14px}
+.sum.flat{position:static;padding-top:6px}
+.dbar{display:flex;align-items:center;gap:8px}
+.dbar input{flex:1;font:700 17px "Noto Sans TC",system-ui,sans-serif;padding:8px;border-radius:8px;border:0;min-height:44px;background:rgba(255,255,255,.15);color:#fff;color-scheme:dark}
+.ib{min-width:44px;min-height:44px;border-radius:8px;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px;cursor:pointer}
+.big{font-size:clamp(34px,10vw,48px);font-weight:900;line-height:1.05;margin-top:8px;white-space:nowrap}
+.big small{font-size:15px;font-weight:500;opacity:.8;margin-left:6px}
+.sum.flat .big{font-size:clamp(28px,8vw,36px);margin-top:0}
+.kp{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:15px;margin-top:4px}
+.kp b{font-weight:700;white-space:nowrap}
+.st{font-size:13px;color:var(--mut);margin:8px 0 0;min-height:20px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row.h{font-size:13px;color:var(--mut);padding:10px 0 4px}
+.nm{font-weight:700;font-size:17px}.nm small{display:block;font-weight:400;font-size:13px;color:var(--mut);white-space:nowrap}
+.warn{color:var(--red2)}
+input[type=number],input[type=text],input[type=password]{width:100%;font:500 17px "Noto Sans TC",system-ui,sans-serif;padding:8px 10px;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right}
+input[type=text],input[type=password]{text-align:left}
+input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+input:disabled{opacity:.5}
+.amt{font-size:13px;color:var(--mut);text-align:right;margin-top:2px;white-space:nowrap}
+h2{font-size:19px;font-weight:900;margin:22px 0 6px}
+.misc{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;margin-top:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--red2);background:transparent;color:var(--red2);font:700 15px "Noto Sans TC",system-ui,sans-serif;cursor:pointer}
+.btn.del{border-color:var(--line);color:var(--mut);padding:0 8px;white-space:nowrap;font-size:14px}
+.btn.del.arm{border-color:var(--red2);color:#fff;background:var(--red2)}
+.btn.solid{background:var(--red2);color:#fff}
+.btn.sm{padding:0 10px;font-size:14px}
+.seg{display:flex;gap:6px;margin:16px 0 0}
+.seg .btn{flex:1}.seg .btn.on{background:var(--red2);color:#fff}
+.per{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-weight:700;font-size:18px}
+.per .ib{background:var(--card);color:var(--ink)}
+.hero{background:var(--card);border-radius:12px;padding:16px;margin-top:12px}
+.hero .lbl{font-size:15px;color:var(--mut)}
+.hero .v{font-size:clamp(34px,10vw,48px);font-weight:900;line-height:1.1;white-space:nowrap}
+.eq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin-top:10px;font-size:15px}
+.eq span:nth-child(even){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.eq .t{border-top:1px solid var(--line);padding-top:4px;font-weight:700}
+.sub{font-size:14px;color:var(--mut);margin-top:8px}
+.bars{margin-top:8px}
+.bar{display:grid;grid-template-columns:74px minmax(0,1fr) 84px;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.bar i{display:block;height:16px;background:var(--red2);border-radius:3px}
+.bar span:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--mut);font-weight:500}th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px 52px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 110px 52px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.note{font-size:13px;color:var(--mut);margin:6px 0}
+.banner{background:#fff4cc;color:#5a4300;border-radius:8px;padding:8px 12px;font-size:15px;margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700}
+.banner .btn{border-color:#5a4300;color:#5a4300;min-height:38px;font-size:14px;padding:0 10px;flex:none}
+.empty{color:var(--mut);padding:20px 0;text-align:center}
+.setup{padding:24px 0}
+.setup input{text-align:left;margin:8px 0}
+.share{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+[hidden]{display:none!important}
+details.buy{margin-top:20px;border-top:3px solid var(--line)}
+details.buy summary{display:flex;justify-content:space-between;align-items:center;min-height:52px;cursor:pointer;font-size:19px;font-weight:900;list-style:none}
+details.buy summary::-webkit-details-marker{display:none}
+details.buy summary::after{content:"＋ 展開";font-size:14px;font-weight:700;color:var(--red2)}
+details.buy[open] summary::after{content:"－ 收起"}
+/* ---------- 收銀 ---------- */
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px;margin-top:10px}
+.it{min-height:54px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 16px/1.2 "Noto Sans TC",system-ui,sans-serif;cursor:pointer;padding:4px}
+.it small{display:block;font-weight:400;font-size:12px;color:var(--mut);margin-top:2px}
+.it.in{border-color:var(--red2);background:var(--hi)}
+.lbl2{font-size:13px;color:var(--mut);margin:12px 0 2px;display:flex;justify-content:space-between;align-items:center}
+.lbl2 button{background:none;border:0;color:var(--red2);font:700 14px "Noto Sans TC",system-ui,sans-serif;cursor:pointer;min-height:32px;padding:0 4px}
+.cl{display:grid;grid-template-columns:minmax(0,1fr) 92px 100px 40px;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+.cl .nm{font-size:16px}
+.fld{min-height:48px;width:100%;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 19px "Noto Sans TC",system-ui,sans-serif;text-align:right;padding:0 10px;cursor:pointer;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.fld u{text-decoration:none;font-size:13px;font-weight:500;color:var(--mut);margin-left:2px}
+.fld.ph{color:var(--mut);font-weight:400;font-size:15px}
+.fld.act{border:3px solid var(--acc);background:var(--hi)}
+.x{min-height:44px;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}
+.totrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin-top:10px}
+.totrow b{font-size:17px}.totrow b small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
+.fld.tot{min-height:60px;font-size:32px;font-weight:900}
+.pay{display:flex;gap:6px;margin-top:8px}
+.pay .btn{flex:1;min-height:48px;font-size:17px}
+.pay .btn.on{background:var(--red2);color:#fff}
+.pay .btn.on.x2{background:var(--blue);border-color:var(--blue)}
+.pay .btn.x2{border-color:var(--blue);color:var(--blue)}
+.kpad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.kpad button{min-height:54px;border-radius:10px;border:0;background:var(--card);color:var(--ink);font:700 26px "Noto Sans TC",system-ui,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1.5px var(--line)}
+.kpad button:active{background:var(--line)}
+.go{width:100%;min-height:62px;margin-top:10px;border-radius:12px;border:0;background:var(--red2);color:#fff;font:900 22px "Noto Sans TC",system-ui,sans-serif;cursor:pointer}
+.go:disabled{opacity:.45}
+.toast{position:fixed;left:50%;top:10px;pointer-events:none;transform:translateX(-50%);z-index:20;background:var(--ok);color:#fff;border-radius:12px;padding:12px 16px;font-weight:700;font-size:17px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;gap:12px;align-items:center;max-width:92vw}
+.toast span{white-space:nowrap}.toast button{white-space:nowrap;flex:none}
+.toast.warn{background:var(--red2)}
+.toast button{pointer-events:auto;background:#fff;color:var(--ok);border:0;border-radius:8px;min-height:40px;padding:0 12px;font:700 15px "Noto Sans TC",system-ui,sans-serif;cursor:pointer}
+/* ---------- 明細 ---------- */
+.tx{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.tx .tm{font-size:13px;color:var(--mut);line-height:1.3}
+.tx .ti b{font-size:19px;font-variant-numeric:tabular-nums}
+.tx .ti small{display:block;font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:2px;background:var(--line);color:var(--ink)}
+.tag.x2{background:var(--blue);color:#fff}
+.tx .ta{display:flex;gap:4px}
+.more{display:block;width:100%;margin-top:8px}
+@media(max-width:400px){.row{grid-template-columns:minmax(0,1fr) 104px}.prow{grid-template-columns:minmax(0,1fr) 72px 72px 48px}.cl{grid-template-columns:minmax(0,1fr) 84px 92px 36px}.items{grid-template-columns:repeat(3,1fr)}}
+</style></head><body>
+<header><h1>二哥鮮牛肉記帳<span id="bookName"></span></h1>
+<nav><button data-t="pos" class="on">收銀</button><button data-t="list">明細</button><button data-t="rep">報表</button><button data-t="set">🔒 設定</button></nav></header>
+<main>
+<section id="setup" class="setup" hidden>
+ <h2>還沒連上家裡的帳本</h2>
+ <p>請用 Vic 傳給你的連結打開這個網頁，就會自動連上。</p>
+ <p class="note">如果你是 Vic，請把 Google 試算表 Apps Script「網頁應用程式網址」貼在下面（https://script.google.com/ 開頭）。</p>
+ <input type="text" id="apiIn" placeholder="https://script.google.com/macros/s/.../exec">
+ <button class="btn solid" id="apiGo">連上帳本</button>
+ <p class="st warn" id="apiErr"></p>
+</section>
+
+<section id="pos">
+ <div class="sum flat"><div class="big" id="pRev">$0</div>
+  <div class="kp"><span id="pN">0 筆</span><span>現金 <b id="pCash">$0</b></span><span>轉帳 <b id="pXfer">$0</b></span></div></div>
+ <div id="editBan" class="banner" hidden><span id="editTxt"></span><button class="btn" id="editCancel">取消修改</button></div>
+ <div id="backBan" class="banner" hidden><span id="backTxt"></span><button class="btn" id="backOff">改回今天</button></div>
+ <div class="items" id="items"></div>
+ <div class="lbl2" id="cartHead" hidden><span>這位客人買的（點格子可改）</span><button id="clearCart">全部清空</button></div>
+ <div id="cart"></div>
+ <div class="totrow"><b>收款金額<small id="totHint"></small></b><button class="fld tot" id="tot" data-k="tot"></button></div>
+ <div class="pay"><button class="btn on" data-pay="現金">現金</button><button class="btn x2" data-pay="轉帳">轉帳／LINE Pay</button></div>
+ <div class="kpad" id="kpad"><button>7</button><button>8</button><button>9</button><button>4</button><button>5</button><button>6</button><button>1</button><button>2</button><button>3</button><button>.</button><button>0</button><button aria-label="刪一個字">⌫</button></div>
+ <input type="text" id="txNote" placeholder="備註（選填，例如：熟客、賒帳）" style="margin-top:10px">
+ <button class="go" id="go">記一筆</button>
+ <p class="st" id="posSt"></p>
+ <h2>剛剛記的</h2>
+ <div id="recent"></div>
+ <button class="btn more" id="seeAll">看今天全部明細 ›</button>
+</section>
+
+<section id="list" hidden>
+ <div class="sum">
+  <div class="dbar"><button class="ib" id="dPrev" aria-label="前一天">‹</button><input type="date" id="dDate"><button class="ib" id="dNext" aria-label="後一天">›</button></div>
+  <div class="big" id="lRev">$0</div>
+  <div class="kp"><span id="lN">0 筆</span><span>現金 <b id="lCash">$0</b></span><span>轉帳 <b id="lXfer">$0</b></span></div>
+  <div class="kp"><span>進貨 <b id="lBuy">$0</b></span><span>雜支 <b id="lMisc">$0</b></span><span>當日結餘 <b id="lNet">$0</b></span></div>
+ </div>
+ <p class="st" id="listSt"></p>
+ <h2>交易<small id="txCount" style="font-size:15px;font-weight:500;color:var(--mut)"></small></h2>
+ <p class="note">記錯了可以按「修改」或「刪除」（刪除要按兩下確認）。</p>
+ <div id="txl"></div>
+ <button class="btn more" id="backBtn" hidden>＋ 補記一筆到這一天</button>
+ <p class="note" id="legacy" hidden></p>
+ <div id="dayEdit">
+ <details class="buy" id="buyBox"><summary><span>進貨 <small id="buySum" style="font-size:15px;font-weight:500;color:var(--mut)"></small></span></summary>
+ <p class="note">有進貨的日子再打開來填就好。</p>
+ <div class="row h"><span>品項（每台斤成本）</span><span style="text-align:right">進貨 台斤</span></div>
+ <div id="rowsB"></div></details>
+ <h2>雜支</h2>
+ <p class="note">冰塊、塑膠袋、油錢等當天的零星支出。</p>
+ <div class="misc"><input type="text" id="miscNote" placeholder="說明（選填）"><input type="number" id="misc" inputmode="numeric" placeholder="金額"></div>
+ <h2>當天備註</h2>
+ <input type="text" id="note" placeholder="例如：下雨客人少">
+ </div>
+</section>
+
+<section id="rep" hidden>
+ <div class="seg"><button class="btn on" data-m="week">每週</button><button class="btn" data-m="month">每月</button></div>
+ <div class="per"><button class="ib" id="pPrev" aria-label="上一期">‹</button><span id="pLbl"></span><button class="ib" id="pNext" aria-label="下一期">›</button></div>
+ <div class="hero"><div class="lbl" id="hLbl"></div><div class="v" id="hVal"></div><div class="eq" id="eq"></div><div class="sub" id="hSub"></div></div>
+ <h2>每日營業額</h2><div class="bars" id="bars"></div>
+ <h2>各品項</h2><div class="scroll"><table id="itab"></table></div>
+ <p class="note" id="knote" hidden>* 只填金額的品項，用「金額 ÷ 當時售價」換算成台斤，毛利也照這樣算。沒有選品項的交易只算進營業額。</p>
+</section>
+
+<section id="lock" class="setup" hidden>
+ <h2>管理者設定</h2>
+ <p class="note">價目、固定支出、攤位名稱和分享連結都在這裡，需要密碼才能進入。</p>
+ <input type="password" id="pwIn" inputmode="numeric" placeholder="請輸入密碼" autocomplete="off">
+ <button class="btn solid" id="pwGo" style="margin-top:8px">進入</button> <span class="st warn" id="pwErr"></span>
+</section>
+<section id="set" hidden>
+ <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" id="lockBtn">🔒 離開並上鎖</button></div>
+ <h2>攤位名稱</h2>
+ <p class="note">每個攤位用自己的帳本（各自一份 Google 試算表）。名稱會顯示在最上面，避免記錯本。</p>
+ <input type="text" id="nameIn" placeholder="例如：東門攤">
+ <h2>價目表</h2>
+ <p class="note">單位都是每台斤的價格。改價格只會影響之後新記的交易，已記過的保留當時的價格。</p>
+ <div class="prow" style="font-size:13px;color:var(--mut)"><span>品項</span><span style="text-align:right">進貨價</span><span style="text-align:right">售價</span><span></span></div>
+ <div id="plist"></div>
+ <button class="btn" id="addItem" style="margin-top:10px">＋ 新增品項</button>
+ <h2>每月固定支出</h2>
+ <p class="note">攤位費、房租、人事、水電等每月都要付的錢，會在月報表中扣掉，算出淨收入。</p>
+ <div id="flist"></div>
+ <button class="btn" id="addFix" style="margin-top:10px">＋ 新增固定支出</button>
+ <p class="st" id="sStatus"></p>
+ <h2>分享給家人</h2>
+ <p class="note">把這個連結用 LINE 傳給家人，他們點開就會連到同一本帳。連結請只給家人。</p>
+ <div class="share"><button class="btn solid" id="shareBtn">傳連結給家人</button><button class="btn" id="copyBtn">複製連結</button></div>
+ <p class="st" id="shareSt"></p>
+ <h2>帳本</h2>
+ <div id="booksBox" hidden><p class="note">這支手機開過的帳本，點一下切換：</p><div class="share" id="books"></div></div>
+ <details style="margin-top:10px"><summary class="note" style="cursor:pointer">＋ 連上另一個攤位的帳本</summary>
+ <p class="note">貼上那個攤位 Google 試算表的網頁應用程式網址（https://script.google.com/ 開頭）。</p>
+ <input type="text" id="api2" placeholder="https://script.google.com/macros/s/.../exec">
+ <button class="btn" id="api2Go" style="margin-top:8px">連上</button> <span class="st warn" id="api2Err"></span></details>
+</section>
+</main>
+<div class="toast" id="toast" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const today=()=>ds(new Date());
+const num=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
+const money=v=>(v<0?'-$':'$')+Math.round(Math.abs(v)).toLocaleString('zh-TW');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WK=['日','一','二','三','四','五','六'];
+const md=s=>{const d=pd(s);return `${d.getMonth()+1}/${d.getDate()}（${WK[d.getDay()]}）`};
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const DEF={items:[['chuck','板腱肉',305,630],['ribfinger','牛肋條',282,420],['shank','牛腱',175,320],['tripe','牛肚',162,320],['tendon','牛筋',150,320],['ribless','無骨牛小排',560,930],['ribbone','帶骨牛小排',390,600]].map(([id,n,c,p])=>({id,n,c,p})),fixed:[{n:'攤位租金',a:0},{n:'水費',a:0},{n:'電費',a:0},{n:'清潔費',a:0}]};
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const okUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u||'');
+const WIN=2; /* 最近幾天的交易明細會整批同步到手機，更早的只拿每日加總，要看時再載入 */
+
+/* ---------- which ledger ---------- */
+let API=null;
+{const m=location.hash.match(/k=([^&]+)/);const fromHash=m?decodeURIComponent(m[1]):null;
+ if(okUrl(fromHash)){API=fromHash;LS.set('beef_api',API)}else if(okUrl(LS.get('beef_api')))API=LS.get('beef_api')}
+const shareLink=()=>location.origin+location.pathname+'#k='+encodeURIComponent(API);
+
+const TAG=API?API.slice(-30):'none';
+const old=LS.get('beef_cache_'+TAG)||{};
+const cache=LS.get('beef_c2_'+TAG)||{};
+let S=cache.settings||old.settings||JSON.parse(JSON.stringify(DEF));
+let days=cache.days||old.days||{},txs=cache.txs||{},agg=cache.agg||{},full=new Set(cache.full||[]),since=cache.since||addD(today(),-WIN);
+let ready=!!(cache.days||old.days),setReady=!!(cache.settings||old.settings),netMsg='',oldGs=false;
+let mode='week',anchor=today(),lcur=today();
+const saveCache=()=>LS.set('beef_c2_'+TAG,{settings:S,days,txs,agg,full:[...full],since});
+
+/* ---------- storage (Google 試算表)：所有變更排隊，一筆一筆送 ---------- */
+const q=LS.get('beef_pending_'+TAG)||{};
+const persistQ=()=>LS.set('beef_pending_'+TAG,q);
+function overlayQ(only){for(const k in q)if(k.startsWith('tx/')){const v=q[k];if(only&&v.date!==only)continue;if(v.del)delete txs[v.id];else txs[v.id]=v}}
+overlayQ();
+function save(path,obj){q[path]=obj;persistQ();saveCache();syncSt();pump()}
+let running=false;
+async function pump(){if(running||!API)return;running=true;
+ for(;;){const k=Object.keys(q)[0];if(!k)break;const obj=q[k];let res='net';
+  if(k==='settings/main')$('#sStatus').textContent='儲存中…';
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({path:k,data:obj})});
+   const j=await r.json();res=j.ok?'ok':j.err==='bad path'?'old':'bad'}catch(e){}
+  if(res==='net'||res==='old'){running=false;if(res==='old')oldGs=true;syncSt(true);setTimeout(pump,res==='old'?30000:8000);return}
+  if(q[k]===obj){delete q[k];persistQ()}
+  if(k==='settings/main')$('#sStatus').textContent=res==='ok'?'已儲存 ✓':'儲存失敗，請重新整理再試';
+  syncSt()}
+ running=false;syncSt()}
+function syncSt(fail){const n=Object.keys(q).filter(k=>k!=='settings/main').length;
+ const t=oldGs?`⚠ 帳本試算表的程式還是舊版，${n?`有 ${n} 筆先存在這支手機，`:''}請 Vic 照設定教學更新 Code.gs，更新後會自動補上`:n?(fail?`還有 ${n} 筆還沒存到雲端（網路不穩），已先記在手機，會自動補上`:`上傳中…（${n} 筆）`):(netMsg||'全部已存到雲端 ✓');
+ $('#posSt').textContent=t;$('#listSt').textContent=t}
+
+async function load(first){
+ const sn=addD(today(),-WIN);
+ let j;try{const r=await fetch(API+'?since='+sn+'&t='+Date.now());j=await r.json()}
+ catch(e){if(first){netMsg=ready?'目前連不上雲端，先顯示上次的資料；新記的會先存在手機':'連不上雲端，請檢查網路後重新打開頁面';syncSt()}return}
+ netMsg='';oldGs=!('agg' in j);
+ if(j.settings&&!q['settings/main']&&!saveSet.t){S={name:j.settings.name||'',items:(j.settings.items||[]).map(x=>({...x})),fixed:(j.settings.fixed||[]).map(x=>({...x}))}}
+ showName();
+ const nd={...(j.days||{})};
+ for(const k in q)if(k.startsWith('days/'))nd[k.slice(5)]=q[k];
+ if(editDay.t&&days[lcur])nd[lcur]=days[lcur];
+ const nt={};
+ for(const id in txs){const t=txs[id];if(t.date<sn&&full.has(t.date))nt[id]=t}
+ for(const t of j.tx||[])nt[t.id]=t;
+ txs=nt;overlayQ();
+ for(const d of [...full])if(d>=sn)full.delete(d);
+ days=nd;agg=j.agg||{};since=sn;
+ const firstReady=!ready||!setReady;ready=setReady=true;saveCache();syncSt();
+ const typing=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('main input');
+ if(!$('#pos').hidden)renderPos();
+ if(!$('#list').hidden&&(!typing||firstReady))renderList();
+ if(!$('#rep').hidden)renderRep();
+ if(!$('#set').hidden&&(!typing||firstReady))renderSet()}
+
+async function loadDay(dt){if(dt>=since||full.has(dt)||loadDay[dt])return;loadDay[dt]=1;
+ try{const r=await fetch(API+'?only='+dt+'&t='+Date.now());const j=await r.json();
+  for(const id in txs)if(txs[id].date===dt)delete txs[id];
+  for(const t of j.tx||[])txs[t.id]=t;overlayQ(dt);full.add(dt);saveCache()}
+ catch(e){loadDay[dt]=0;if(lcur===dt)$('#txl').innerHTML='<p class="empty">連不上雲端，暫時看不到這天的明細</p>';return}
+ loadDay[dt]=0;if(!$('#list').hidden&&lcur===dt)renderList()}
+
+/* ---------- 計算 ---------- */
+function txCalc(t){const tot=num(t.total);
+ const L=(t.lines||[]).map(l=>{const p=num(l.p);let kg=num(l.kg),m=num(l.m);if(!m&&kg)m=kg*p;if(!kg&&m&&p)kg=m/p;return{n:String(l.n||''),p,c:num(l.c),kg,m}});
+ let ls=L.reduce((a,l)=>a+l.m,0);
+ if(!ls&&L.length){for(const l of L){l.m=tot/L.length;if(!l.kg&&l.p)l.kg=l.m/l.p}ls=tot}
+ const f=ls?tot/ls:0;const per={};let kg=0;
+ for(const l of L){const r=l.m*f;const o=per[l.n]||(per[l.n]={kg:0,rev:0,gm:0});o.kg+=l.kg;o.rev+=r;o.gm+=r-l.kg*l.c;kg+=l.kg}
+ const x=t.pay==='轉帳';return{rev:tot,kg,per,cash:x?0:tot,xfer:x?tot:0}}
+/* 一天的進貨、雜支，以及舊版（整天按品項記）的銷售 */
+function calcDay(d){let rev=0,buy=0;const per={};
+ if(d)for(const it of (d.items||S.items)){const r=(d.rows&&d.rows[it.id])||{};const s=num(r.s),m=num(r.m),b=num(r.b);if(!s&&!m&&!b)continue;
+  const kg=s+(it.p?m/it.p:0),ir=s*it.p+m;rev+=ir;buy+=b*it.c;
+  const o=per[it.n]||(per[it.n]={kg:0,b:0,rev:0,gm:0});o.kg+=kg;o.b+=b;o.rev+=ir;o.gm+=ir-kg*it.c}
+ return{rev,buy,misc:d?num(d.misc):0,per}}
+const txList=dt=>Object.values(txs).filter(t=>t.date===dt).sort((a,b)=>a.at-b.at);
+const hasList=dt=>dt>=since||full.has(dt);
+function dayStats(dt){const c=calcDay(days[dt]);const per=c.per;let rev=c.rev,n=0,cash=0,xfer=0;
+ const mg=(nm,o)=>{const p=per[nm]||(per[nm]={kg:0,b:0,rev:0,gm:0});p.kg+=o.kg;p.rev+=o.rev;p.gm+=o.gm};
+ if(hasList(dt)){for(const t of txList(dt)){const x=txCalc(t);rev+=x.rev;n++;cash+=x.cash;xfer+=x.xfer;for(const k in x.per)mg(k,x.per[k])}}
+ else if(agg[dt]){const a=agg[dt];rev+=a.rev;n+=a.n;cash+=a.cash;xfer+=a.xfer;for(const k in a.per)mg(k,a.per[k])}
+ return{rev,n,cash,xfer,buy:c.buy,misc:c.misc,net:rev-c.buy-c.misc,per,legacy:c.rev}}
+const desc=t=>(t.lines||[]).map(l=>esc(l.n)+(num(l.kg)?' '+(+num(l.kg).toFixed(2))+'斤':'')+(num(l.m)&&(t.lines.length>1||num(l.m)!==num(t.total))?' $'+Math.round(num(l.m)):'')).join('、')||'只記金額';
+function txRow(t,i,act){const x=t.pay==='轉帳';
+ return `<div class="tx"><div class="tm">#${i}<br>${hm(t.at)}</div><div class="ti"><b>${money(t.total)}</b><span class="tag ${x?'x2':''}">${x?'轉帳':'現金'}</span><small>${desc(t)}${t.note?' · '+esc(t.note):''}</small></div>`+
+ (act?`<div class="ta"><button class="btn sm" data-ed="${esc(t.id)}">修改</button><button class="btn del" data-dl="${esc(t.id)}">刪除</button></div>`:'<span></span>')+'</div>'}
+
+/* ---------- 收銀 ---------- */
+let cart,act,fresh,editing=null,back=null;
+function resetCart(){cart={lines:[],tot:'',totM:false,pay:'現金'};act={k:'tot'};fresh=true;$('#txNote').value=''}
+resetCart();
+const posDate=()=>editing?editing.date:back||today();
+function recalc(){if(!cart.totM){const s=cart.lines.reduce((a,l)=>a+num(l.m),0);cart.tot=s>0?String(Math.round(s)):''}}
+function renderPos(){const dt=posDate();const s=dayStats(dt);
+ $('#pRev').innerHTML=money(s.rev)+`<small>${dt===today()?'今日':md(dt)}營業額</small>`;
+ $('#pN').textContent=s.n+' 筆';$('#pCash').textContent=money(s.cash);$('#pXfer').textContent=money(s.xfer);
+ $('#editBan').hidden=!editing;$('#backBan').hidden=!!editing||!back;
+ if(editing)$('#editTxt').textContent=`正在修改 ${md(editing.date)} ${hm(editing.at)} 那筆`;
+ if(back)$('#backTxt').textContent=`補記到 ${md(back)}`;
+ $('#items').innerHTML=S.items.map(it=>`<button class="it${cart.lines.some(l=>l.id===it.id)?' in':''}" data-it="${esc(it.id)}">${esc(it.n)}<small>${it.p?'$'+it.p+'／斤':'未設售價'}</small></button>`).join('');
+ const L=txList(dt).map((t,i)=>[t,i+1]).reverse().slice(0,3);
+ $('#recent').innerHTML=L.length?L.map(([t,i])=>txRow(t,i,false)).join(''):'<p class="empty">還沒有交易</p>';
+ $('#seeAll').textContent=dt===today()?'看今天全部明細 ›':`看 ${md(dt)} 全部明細 ›`;
+ renderCart()}
+function fld(k,i,v,unit,ph){const on=act.k===k&&(k==='tot'||act.i===i);const e=v===''||v==null;
+ return `<button class="fld${on?' act':''}${e?' ph':''}" data-k="${k}"${i!=null?` data-i="${i}"`:''}>${e?ph:(unit==='$'?'$'+Number(v).toLocaleString('zh-TW'):esc(v)+'<u>斤</u>')}</button>`}
+function renderCart(){
+ $('#cartHead').hidden=!cart.lines.length;
+ $('#cart').innerHTML=cart.lines.map((l,i)=>`<div class="cl"><span class="nm">${esc(l.n)}<small>${l.p?'$'+l.p+'／斤':'未設售價'}</small></span>${fld('kg',i,l.kg,'斤','台斤')}${fld('m',i,l.m,'$','金額')}<button class="x" data-rm="${i}" aria-label="移除 ${esc(l.n)}">✕</button></div>`).join('');
+ const t=$('#tot');t.outerHTML=fld('tot',null,cart.tot,'$','輸入金額').replace('class="fld','id="tot" class="fld tot');
+ const sub=cart.lines.reduce((a,l)=>a+num(l.m),0);
+ $('#totHint').textContent=cart.totM&&sub&&Math.round(sub)!==num(cart.tot)?`小計 ${money(sub)}`:cart.lines.length?'自動加總':'';
+ for(const b of $$('.pay .btn'))b.classList.toggle('on',b.dataset.pay===cart.pay);
+ const v=num(cart.tot);$('#go').textContent=(editing?'儲存修改':'記一筆')+(v>0?' '+money(v):'');$('#go').disabled=!(v>0)}
+$('#items').addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(!b)return;const it=S.items.find(x=>x.id===b.dataset.it);if(!it)return;
+ let i=cart.lines.findIndex(l=>l.id===it.id);
+ if(i<0){cart.lines.push({id:it.id,n:it.n,p:num(it.p),c:num(it.c),kg:'',m:''});i=cart.lines.length-1}
+ act={k:it.p?'kg':'m',i};fresh=true;recalc();renderPos()});
+$('#pos').addEventListener('click',e=>{const f=e.target.closest('.fld');
+ if(f){act={k:f.dataset.k,i:f.dataset.i!=null?+f.dataset.i:undefined};fresh=true;renderCart();return}
+ const r=e.target.closest('[data-rm]');if(r){cart.lines.splice(+r.dataset.rm,1);act={k:'tot'};fresh=true;recalc();renderPos();return}
+ const p=e.target.closest('[data-pay]');if(p){cart.pay=p.dataset.pay;renderCart()}});
+$('#clearCart').onclick=()=>{const n=$('#txNote').value;resetCart();$('#txNote').value=n;renderPos()};
+function press(k){const isT=act.k==='tot';const l=isT?null:cart.lines[act.i];if(!isT&&!l){act={k:'tot'};return press(k)}
+ let v=String((isT?cart.tot:l[act.k])??'');
+ if(k==='⌫')v=fresh?'':v.slice(0,-1);
+ else{if(fresh)v='';
+  if(k==='.'){if(act.k!=='kg'||v.includes('.'))return;if(v==='')v='0';v+='.'}
+  else{if(v==='0')v='';v+=k}
+  if(act.k==='kg'){const[a,b='']=v.split('.');if(a.length>3||b.length>2)return}else if(v.length>6)return}
+ fresh=false;
+ if(isT){cart.tot=v;cart.totM=v!==''}
+ else{l[act.k]=v;if(act.k==='kg')l.m=l.p&&num(v)>0?String(Math.round(num(v)*l.p)):(v===''?'':l.m)}
+ recalc();renderCart()}
+$('#kpad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b.textContent.trim())});
+document.addEventListener('keydown',e=>{if($('#pos').hidden||e.target.closest('input,button,a'))return;
+ if(/^[0-9.]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('⌫');else if(e.key==='Enter'&&!$('#go').disabled)record()});
+function record(){const tot=Math.round(num(cart.tot));if(!(tot>0)){toast('請先輸入金額','warn');return}
+ const lines=cart.lines.map(l=>({id:l.id,n:l.n,p:l.p,c:l.c,kg:num(l.kg),m:Math.round(num(l.m))}));
+ const now=Date.now();
+ const t={id:editing?editing.id:'t'+now.toString(36)+Math.random().toString(36).slice(2,6),date:posDate(),at:editing?editing.at:now,pay:cart.pay,total:tot,lines,note:$('#txNote').value.trim()};
+ if(editing)t.upd=now;
+ txs[t.id]=t;save('tx/'+t.id,t);
+ const wasEdit=!!editing;editing=null;resetCart();
+ if(wasEdit){toast('已修改 ✓');lcur=t.date;tab('list')}
+ else{toast(`已記帳 ${money(tot)}（${t.pay}）`,'ok',t.id);renderPos()}}
+$('#go').onclick=record;
+$('#editCancel').onclick=()=>{const d=editing.date;editing=null;resetCart();lcur=d;tab('list')};
+$('#backOff').onclick=()=>{back=null;renderPos()};
+$('#seeAll').onclick=()=>{lcur=posDate();tab('list')};
+function toast(m,k,uid){const el=$('#toast');el.className='toast'+(k==='warn'?' warn':'');
+ el.innerHTML=`<span>${esc(m)}</span>`+(uid?`<button data-undo="${esc(uid)}">復原</button>`:'');el.hidden=false;
+ clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,uid?6000:2200)}
+$('#toast').onclick=e=>{const b=e.target.closest('[data-undo]');if(!b)return;delTx(b.dataset.undo);toast('已取消剛剛那筆')};
+function delTx(id){const t=txs[id];if(!t)return;delete txs[id];save('tx/'+id,{id,date:t.date,del:true});renderVisible()}
+function startEdit(id){const t=txs[id];if(!t)return;
+ editing={id:t.id,date:t.date,at:t.at};back=null;
+ cart={lines:(t.lines||[]).map(l=>({id:l.id,n:l.n,p:num(l.p),c:num(l.c),kg:num(l.kg)?String(l.kg):'',m:num(l.m)?String(l.m):''})),tot:String(t.total),totM:true,pay:t.pay==='轉帳'?'轉帳':'現金'};
+ const sub=cart.lines.reduce((a,l)=>a+num(l.m),0);cart.totM=!(sub&&Math.round(sub)===num(t.total));
+ act={k:'tot'};fresh=true;tab('pos');$('#txNote').value=t.note||''}
+
+/* ---------- 明細（一天） ---------- */
+function renderList(){$('#dDate').value=lcur;const s=dayStats(lcur);
+ $('#lRev').innerHTML=money(s.rev)+'<small>'+(lcur===today()?'今日':'當日')+'營業額</small>';
+ $('#lN').textContent=s.n+' 筆';$('#lCash').textContent=money(s.cash);$('#lXfer').textContent=money(s.xfer);
+ $('#lBuy').textContent=money(s.buy);$('#lMisc').textContent=money(s.misc);$('#lNet').textContent=money(s.net);
+ if(!hasList(lcur)){$('#txl').innerHTML='<p class="empty">載入這天的明細中…</p>';$('#txCount').textContent='';loadDay(lcur)}
+ else{const L=txList(lcur);$('#txCount').textContent=L.length?`（${L.length} 筆）`:'';
+  $('#txl').innerHTML=L.length?L.map((t,i)=>txRow(t,i+1,true)).reverse().join(''):'<p class="empty">這天還沒有交易</p>'}
+ $('#backBtn').hidden=lcur===today();$('#backBtn').textContent=`＋ 補記一筆到 ${md(lcur)}`;
+ $('#legacy').hidden=!s.legacy;$('#legacy').textContent=s.legacy?`這天另有舊版畫面記的銷售 ${money(s.legacy)}，已算進營業額。`:'';
+ const d=days[lcur];const items=d&&d.items?d.items:S.items;
+ $('#rowsB').innerHTML=items.map(it=>{const r=(d&&d.rows&&d.rows[it.id])||{};
+  return `<div class="row" data-id="${esc(it.id)}"><div class="nm">${esc(it.n)}<small>${it.c?'$'+it.c+'／斤':'<span class="warn">未設定成本</span>'}</small><div class="amt" data-a></div></div><input type="number" inputmode="decimal" step="0.1" min="0" value="${r.b??''}" placeholder="斤" aria-label="${esc(it.n)} 進貨台斤"></div>`}).join('');
+ $('#buyBox').open=items.some(it=>d&&d.rows&&d.rows[it.id]&&num(d.rows[it.id].b)>0);
+ $('#misc').value=d&&d.misc!=null&&d.misc!==''?d.misc:'';$('#miscNote').value=d?d.miscNote||'':'';$('#note').value=d?d.note||'':'';
+ for(const el of $$('#dayEdit input'))el.disabled=!ready;
+ buyAmts()}
+function buyAmts(){const d=days[lcur];const items=d&&d.items?d.items:S.items;let tot=0;
+ for(const row of $$('#rowsB .row')){const it=items.find(x=>x.id===row.dataset.id);const b=num(row.querySelector('input').value);const a=it?b*it.c:0;tot+=a;
+  row.querySelector('[data-a]').textContent=a?'進 '+money(a):''}
+ $('#buySum').textContent=tot?money(tot):''}
+function editDay(){if(!ready)return;const prev=days[lcur];
+ const d={date:lcur,items:prev&&prev.items?prev.items:S.items.map(x=>({...x})),rows:{},misc:$('#misc').value===''?'':num($('#misc').value),miscNote:$('#miscNote').value,note:$('#note').value,at:Date.now()};
+ if(prev&&prev.rows)for(const k in prev.rows){const o={...prev.rows[k]};delete o.b;if(Object.keys(o).length)d.rows[k]=o}
+ for(const i of $$('#rowsB input')){if(i.value==='')continue;const id=i.closest('.row').dataset.id;(d.rows[id]||(d.rows[id]={})).b=num(i.value)}
+ days[lcur]=d;buyAmts();
+ const s=dayStats(lcur);$('#lBuy').textContent=money(s.buy);$('#lMisc').textContent=money(s.misc);$('#lNet').textContent=money(s.net);
+ clearTimeout(editDay.t);const dt=lcur;editDay.t=setTimeout(()=>{editDay.t=0;save('days/'+dt,d)},800)}
+$('#dayEdit').addEventListener('input',editDay);
+function goDay(dt){if(editDay.t){clearTimeout(editDay.t);editDay.t=0;save('days/'+lcur,days[lcur])}lcur=dt;renderList()}
+$('#dDate').addEventListener('change',e=>{if(e.target.value)goDay(e.target.value)});
+$('#dPrev').onclick=()=>goDay(addD(lcur,-1));$('#dNext').onclick=()=>goDay(addD(lcur,1));
+$('#txl').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]');if(ed){startEdit(ed.dataset.ed);return}
+ const b=e.target.closest('[data-dl]');if(!b)return;
+ if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='確定刪除';setTimeout(()=>{b.classList.remove('arm');b.textContent='刪除'},3000);return}
+ delTx(b.dataset.dl);toast('已刪除')});
+$('#backBtn').onclick=()=>{back=lcur;editing=null;resetCart();tab('pos')};
+
+/* ---------- 報表 ---------- */
+function range(){const a=pd(anchor);let s,e,lbl;
+ if(mode==='week'){const off=(a.getDay()+6)%7;s=new Date(a);s.setDate(a.getDate()-off);e=new Date(s);e.setDate(s.getDate()+6);lbl=`${s.getMonth()+1}/${s.getDate()} – ${e.getMonth()+1}/${e.getDate()}`}
+ else{s=new Date(a.getFullYear(),a.getMonth(),1);e=new Date(a.getFullYear(),a.getMonth()+1,0);lbl=`${a.getFullYear()} 年 ${a.getMonth()+1} 月`}
+ return{s:ds(s),e:ds(e),lbl}}
+function renderRep(){const{s,e,lbl}=range();$('#pLbl').textContent=lbl;
+ let rev=0,buy=0,misc=0,n=0,cash=0,xfer=0;const per={};const rows=[];
+ for(let dt=s;dt<=e;dt=addD(dt,1)){const c=dayStats(dt);if(!c.rev&&!c.buy&&!c.misc&&!c.n)continue;
+  rev+=c.rev;buy+=c.buy;misc+=c.misc;n+=c.n;cash+=c.cash;xfer+=c.xfer;rows.push([dt,c.rev]);
+  for(const k in c.per){const p=c.per[k];const t=per[k]||(per[k]={kg:0,b:0,rev:0,gm:0});t.kg+=p.kg;t.b+=p.b;t.rev+=p.rev;t.gm+=p.gm}}
+ const fixed=mode==='month'?S.fixed.reduce((x,f)=>x+num(f.a),0):0;const net=rev-buy-misc-fixed;
+ $('#hLbl').textContent=mode==='month'?'本月淨收入':'本週結餘（未扣每月固定支出）';$('#hVal').textContent=money(net);
+ $('#hVal').style.color=net<0?'var(--red2)':'';
+ const nd=rows.filter(r=>r[1]).length;
+ $('#eq').innerHTML=`<span>營業額（${nd} 天、${n} 筆）</span><span>${money(rev)}</span><span>− 進貨</span><span>${money(buy)}</span><span>− 雜支</span><span>${money(misc)}</span>`+
+  (mode==='month'?`<span>− 固定支出</span><span>${money(fixed)}</span>`:'')+`<span class="t">${mode==='month'?'淨收入':'結餘'}</span><span class="t">${money(net)}</span>`;
+ $('#hSub').textContent=n?`現金 ${money(cash)}・轉帳 ${money(xfer)}・平均每位客人 ${money((cash+xfer)/n)}`:'';
+ const mx=Math.max(1,...rows.map(r=>r[1]));
+ $('#bars').innerHTML=rows.length?rows.map(([dt,v])=>`<div class="bar"><span>${md(dt).replace('（','<small>（').replace('）','）</small>')}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><span>${money(v)}</span></div>`).join(''):'<p class="empty">這段期間還沒有記帳資料</p>';
+ const ks=Object.keys(per).filter(k=>per[k].kg||per[k].b||per[k].rev);
+ $('#itab').innerHTML=ks.length?`<thead><tr><th>品項</th><th>賣出(斤)*</th><th>進貨(斤)</th><th>營業額</th><th>毛利</th></tr></thead><tbody>`+
+  ks.sort((a,b)=>per[b].rev-per[a].rev).map(k=>{const p=per[k];return `<tr><td>${esc(k)}</td><td>${+p.kg.toFixed(1)}</td><td>${+p.b.toFixed(1)}</td><td>${money(p.rev)}</td><td>${money(p.gm)}</td></tr>`}).join('')+'</tbody>':'';
+ $('#knote').hidden=!ks.length}
+for(const b of $$('.seg .btn'))b.onclick=()=>{mode=b.dataset.m;for(const x of $$('.seg .btn'))x.classList.toggle('on',x===b);renderRep()};
+$('#pPrev').onclick=()=>{const a=pd(anchor);mode==='week'?a.setDate(a.getDate()-7):a.setMonth(a.getMonth()-1,1);anchor=ds(a);renderRep()};
+$('#pNext').onclick=()=>{const a=pd(anchor);mode==='week'?a.setDate(a.getDate()+7):a.setMonth(a.getMonth()+1,1);anchor=ds(a);renderRep()};
+
+/* ---------- 設定 ---------- */
+function showName(){const n=S.name||'';$('#bookName').textContent=n?'｜'+n:'';document.title=n?n+'｜二哥記帳':'二哥鮮牛肉記帳';
+ if(API){const bk=LS.get('beef_books')||{};bk[API]=n||bk[API]||'未命名帳本';LS.set('beef_books',bk);
+  const ks=Object.keys(bk);$('#booksBox').hidden=ks.length<2;
+  $('#books').innerHTML=ks.map(u=>u===API?`<span class="btn solid" style="display:inline-flex;align-items:center">${esc(bk[u])}（目前）</span>`:`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(location.pathname+'#k='+encodeURIComponent(u))}" onclick="setTimeout(()=>location.reload(),0)">${esc(bk[u])}</a>`).join('')}}
+function renderSet(){const dis=setReady?'':'disabled';
+ if(document.activeElement!==$('#nameIn'))$('#nameIn').value=S.name||'';$('#nameIn').disabled=!setReady;
+ $('#plist').innerHTML=S.items.map((it,i)=>`<div class="prow" data-i="${i}"><input type="text" data-f="n" value="${esc(it.n)}" aria-label="品項名稱" ${dis}><input type="number" inputmode="numeric" data-f="c" value="${it.c||''}" placeholder="0" aria-label="進貨價" ${dis}><input type="number" inputmode="numeric" data-f="p" value="${it.p||''}" placeholder="0" aria-label="售價" ${dis}><button class="btn del" data-del="${i}" ${dis}>刪除</button></div>`).join('');
+ $('#flist').innerHTML=S.fixed.map((f,i)=>`<div class="frow" data-i="${i}"><input type="text" data-f="n" value="${esc(f.n)}" aria-label="支出名稱" ${dis}><input type="number" inputmode="numeric" data-f="a" value="${f.a||''}" placeholder="每月金額" ${dis}><button class="btn del" data-fdel="${i}" ${dis}>刪除</button></div>`).join('');
+ $('#addItem').disabled=$('#addFix').disabled=!setReady}
+function saveSet(){clearTimeout(saveSet.t);saveSet.t=setTimeout(()=>{saveSet.t=0;save('settings/main',{name:S.name||'',items:S.items,fixed:S.fixed,at:Date.now()})},800)}
+$('#api2Go').onclick=()=>{const u=$('#api2').value.trim();if(!okUrl(u)){$('#api2Err').textContent='網址格式不對';return}location.hash='k='+encodeURIComponent(u);location.reload()};
+$('#nameIn').addEventListener('input',e=>{S.name=e.target.value.trim();showName();saveSet()});
+$('#set').addEventListener('input',e=>{if(e.target.id==='nameIn')return;const r=e.target.closest('.prow,.frow');if(!r)return;const f=e.target.dataset.f;
+ const o=r.classList.contains('prow')?S.items[r.dataset.i]:S.fixed[r.dataset.i];o[f]=f==='n'?e.target.value:num(e.target.value);saveSet()});
+$('#set').addEventListener('click',e=>{const b=e.target.closest('[data-del],[data-fdel]');if(!b)return;
+ if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='確定?';setTimeout(()=>{b.classList.remove('arm');b.textContent='刪除'},3000);return}
+ if(b.dataset.del!=null)S.items.splice(+b.dataset.del,1);else S.fixed.splice(+b.dataset.fdel,1);renderSet();saveSet()});
+$('#addItem').onclick=()=>{S.items.push({id:'i'+Date.now().toString(36),n:'新品項',c:0,p:0});renderSet();saveSet()};
+$('#addFix').onclick=()=>{S.fixed.push({n:'新支出',a:0});renderSet();saveSet()};
+$('#shareBtn').onclick=async()=>{const url=shareLink();
+ if(navigator.share){try{await navigator.share({title:'二哥鮮牛肉記帳',text:'點這個連結打開家裡的記帳本',url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ $('#copyBtn').click()};
+$('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(shareLink());$('#shareSt').textContent='已複製，貼到 LINE 傳給家人就可以了'}catch(e){$('#shareSt').textContent=shareLink()}};
+
+/* ---------- tabs ---------- */
+const ADMIN_PW='8888'; /* 只防誤按，不是真正的安全保護（程式碼是公開的） */
+let unlocked=sessionStorage.getItem('beef_admin')==='1';
+function tab(t){for(const b of $$('nav button'))b.classList.toggle('on',b.dataset.t===t);
+ const sec=t==='set'&&!unlocked?'lock':t;
+ for(const s of ['pos','list','rep','set','lock'])$('#'+s).hidden=s!==sec;
+ if(sec==='lock'){$('#pwIn').value='';$('#pwErr').textContent='';setTimeout(()=>$('#pwIn').focus(),50)}
+ window.scrollTo(0,0);renderVisible()}
+function renderVisible(){if(!$('#pos').hidden)renderPos();if(!$('#list').hidden)renderList();if(!$('#rep').hidden)renderRep();if(!$('#set').hidden)renderSet()}
+for(const b of $$('nav button'))b.onclick=()=>{if(b.dataset.t==='list'&&$('#list').hidden)lcur=posDate();tab(b.dataset.t)};
+function tryPw(){if($('#pwIn').value===ADMIN_PW){unlocked=true;sessionStorage.setItem('beef_admin','1');tab('set')}else{$('#pwErr').textContent='密碼不對';$('#pwIn').value=''}}
+$('#pwGo').onclick=tryPw;$('#pwIn').addEventListener('keydown',e=>{if(e.key==='Enter')tryPw()});
+$('#lockBtn').onclick=()=>{unlocked=false;sessionStorage.removeItem('beef_admin');tab('pos')};
+
+/* ---------- boot ---------- */
+if(!API){
+ $('#setup').hidden=false;$('#pos').hidden=true;document.querySelector('nav').hidden=true;
+ $('#apiGo').onclick=()=>{const u=$('#apiIn').value.trim();
+  if(!okUrl(u)){$('#apiErr').textContent='網址看起來不對，要是 https://script.google.com/macros/s/…/exec 這種格式';return}
+  location.hash='k='+encodeURIComponent(u);location.reload()};
+}else{
+ if(location.hash.indexOf('k=')<0)history.replaceState(null,'',shareLink());
+ showName();renderPos();renderSet();syncSt();
+ netMsg='連線中…';syncSt();
+ pump();load(true);
+ setInterval(()=>{if(document.visibilityState==='visible')load(false)},30000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load(false)});
+}
+}
+</script></body></html>
