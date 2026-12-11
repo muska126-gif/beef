@@ -367,7 +367,7 @@ function renderCart(){
 $('#items').addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(!b)return;const it=S.items.find(x=>x.id===b.dataset.it);if(!it)return;
  let i=cart.lines.findIndex(l=>l.id===it.id);
  if(i<0){cart.lines.push({id:it.id,n:it.n,p:num(it.p),c:num(it.c),r:num(it.r),u:it.u||'斤',kg:!it.p&&it.u==='份'?'1':'',m:''});i=cart.lines.length-1}
- act={k:it.p?'kg':'m',i};fresh=true;recalc();renderPos()});
+ act={k:'m',i};fresh=true;recalc();renderPos()});
 $('#pos').addEventListener('click',e=>{const f=e.target.closest('.fld');
  if(f){act={k:f.dataset.k,i:f.dataset.i!=null?+f.dataset.i:undefined};fresh=true;renderCart();return}
  const r=e.target.closest('[data-rm]');if(r){cart.lines.splice(+r.dataset.rm,1);act={k:'tot'};fresh=true;recalc();renderPos();return}
