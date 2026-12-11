@@ -23,10 +23,11 @@ const DEFAULT_SETTINGS = {
     { id: 'tendon', n: '牛筋', c: 150, p: 320 },
     { id: 'ribless', n: '無骨牛小排', c: 560, p: 930 },
     { id: 'ribbone', n: '帶骨牛小排', c: 390, p: 600 },
-    { id: 'offal', n: '牛雜', c: 0, p: 0 },
-    { id: 'soup', n: '牛肉湯', c: 0, p: 0 }
+    { id: 'offal', n: '牛雜', c: 305, p: 0, r: 350 },
+    { id: 'soup', n: '牛肉湯', c: 80, p: 0, u: '份' }
   ],
   add1: true,
+  add2: true,
   fixed: [
     { n: '攤位租金', a: 0 }, { n: '水費', a: 0 }, { n: '電費', a: 0 }, { n: '清潔費', a: 0 }
   ]
@@ -89,22 +90,24 @@ function safe_(x) { const v = String(x == null ? '' : x); return /^[=+\-@]/.test
 function txCalc_(t) {
   const tot = n_(t.total);
   const L = (t.lines || []).map(l => {
-    const p = n_(l.p); let kg = n_(l.kg), m = n_(l.m);
+    const p = n_(l.p), ref = p || n_(l.r); let kg = n_(l.kg), m = n_(l.m);
     if (!m && kg) m = kg * p;
-    if (!kg && m && p) kg = m / p;
-    return { n: String(l.n || ''), p: p, c: n_(l.c), kg: kg, m: m };
+    if (!kg && m && ref) kg = m / ref;
+    return { n: String(l.n || ''), u: l.u || '斤', p: p, ref: ref, c: n_(l.c), kg: kg, m: m };
   });
   let ls = L.reduce((a, l) => a + l.m, 0);
   if (!ls && L.length) {
-    for (const l of L) { l.m = tot / L.length; if (!l.kg && l.p) l.kg = l.m / l.p; }
+    for (const l of L) { l.m = tot / L.length; if (!l.kg && l.ref) l.kg = l.m / l.ref; }
     ls = tot;
   }
   const f = ls ? tot / ls : 0;
   const per = {}; let kg = 0;
   for (const l of L) {
     const r = l.m * f;
-    const o = per[l.n] || (per[l.n] = { kg: 0, rev: 0, gm: 0 });
-    o.kg += l.kg; o.rev += r; o.gm += r - l.kg * l.c; kg += l.kg;
+    const o = per[l.n] || (per[l.n] = { kg: 0, rev: 0, gm: 0, unk: 0, u: l.u });
+    o.kg += l.kg; o.rev += r;
+    if (l.c && !l.kg) o.unk += r; else o.gm += r - l.kg * l.c;
+    if (l.u === '斤') kg += l.kg;
   }
   const x = t.pay === '轉帳';
   return { rev: tot, kg: kg, per: per, cash: x ? 0 : tot, xfer: x ? tot : 0 };
@@ -167,12 +170,12 @@ function doGet(e) {
     const a = res.agg[t.date] || (res.agg[t.date] = { rev: 0, n: 0, cash: 0, xfer: 0, per: {} });
     a.rev += c.rev; a.n++; a.cash += c.cash; a.xfer += c.xfer;
     for (const k in c.per) {
-      const o = a.per[k] || (a.per[k] = { kg: 0, rev: 0, gm: 0 });
-      o.kg += c.per[k].kg; o.rev += c.per[k].rev; o.gm += c.per[k].gm;
+      const o = a.per[k] || (a.per[k] = { kg: 0, rev: 0, gm: 0, unk: 0, u: c.per[k].u });
+      o.kg += c.per[k].kg; o.rev += c.per[k].rev; o.gm += c.per[k].gm; o.unk += c.per[k].unk;
     }
   }
   for (const d in res.agg) for (const k in res.agg[d].per) {
-    const o = res.agg[d].per[k]; o.kg = rd(o.kg); o.rev = rd(o.rev); o.gm = rd(o.gm);
+    const o = res.agg[d].per[k]; o.kg = rd(o.kg); o.rev = rd(o.rev); o.gm = rd(o.gm); o.unk = rd(o.unk);
   }
   return out_(res);
 }
@@ -219,7 +222,7 @@ function saveTx_(id, t) {
   const c = txCalc_(t);
   const desc = t.lines.map(l => {
     let x = String(l.n || '');
-    if (n_(l.kg)) x += ' ' + n_(l.kg) + '斤';
+    if (n_(l.kg)) x += ' ' + n_(l.kg) + (l.u || '斤');
     if (n_(l.m)) x += ' $' + Math.round(n_(l.m));
     return x;
   }).join('、') || '（只記金額）';
