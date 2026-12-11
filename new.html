@@ -200,7 +200,7 @@ details.buy[open] summary::after{content:"－ 收起"}
  <p class="note">每個攤位用自己的帳本（各自一份 Google 試算表）。名稱會顯示在最上面，避免記錯本。</p>
  <input type="text" id="nameIn" placeholder="例如：東門攤">
  <h2>價目表</h2>
- <p class="note">單位都是每台斤的價格。改價格只會影響之後新記的交易，已記過的保留當時的價格。</p>
+ <p class="note">單位都是每台斤的價格。售價留空（例如牛雜、牛肉湯）就是「自行計價」，每筆自己輸入金額。改價格只會影響之後新記的交易，已記過的保留當時的價格。</p>
  <div class="prow" style="font-size:13px;color:var(--mut)"><span>品項</span><span style="text-align:right">進貨價</span><span style="text-align:right">售價</span><span></span></div>
  <div id="plist"></div>
  <button class="btn" id="addItem" style="margin-top:10px">＋ 新增品項</button>
@@ -237,7 +237,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const WK=['日','一','二','三','四','五','六'];
 const md=s=>{const d=pd(s);return `${d.getMonth()+1}/${d.getDate()}（${WK[d.getDay()]}）`};
 const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
-const DEF={items:[['chuck','板腱肉',305,630],['ribfinger','牛肋條',282,420],['shank','牛腱',175,320],['tripe','牛肚',162,320],['tendon','牛筋',150,320],['ribless','無骨牛小排',560,930],['ribbone','帶骨牛小排',390,600]].map(([id,n,c,p])=>({id,n,c,p})),fixed:[{n:'攤位租金',a:0},{n:'水費',a:0},{n:'電費',a:0},{n:'清潔費',a:0}]};
+const DEF={items:[['chuck','板腱肉',305,630],['ribfinger','牛肋條',282,420],['shank','牛腱',175,320],['tripe','牛肚',162,320],['tendon','牛筋',150,320],['ribless','無骨牛小排',560,930],['ribbone','帶骨牛小排',390,600],['offal','牛雜',0,0],['soup','牛肉湯',0,0]].map(([id,n,c,p])=>({id,n,c,p})),fixed:[{n:'攤位租金',a:0},{n:'水費',a:0},{n:'電費',a:0},{n:'清潔費',a:0}]};
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const okUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u||'');
 const WIN=2; /* 最近幾天的交易明細會整批同步到手機，更早的只拿每日加總，要看時再載入 */
@@ -283,7 +283,8 @@ async function load(first){
  let j;try{const r=await fetch(API+'?since='+sn+'&t='+Date.now());j=await r.json()}
  catch(e){if(first){netMsg=ready?'目前連不上雲端，先顯示上次的資料；新記的會先存在手機':'連不上雲端，請檢查網路後重新打開頁面';syncSt()}return}
  netMsg='';oldGs=!('agg' in j);
- if(j.settings&&!q['settings/main']&&!saveSet.t){S={name:j.settings.name||'',items:(j.settings.items||[]).map(x=>({...x})),fixed:(j.settings.fixed||[]).map(x=>({...x}))}}
+ if(j.settings&&!q['settings/main']&&!saveSet.t){S={name:j.settings.name||'',add1:!!j.settings.add1,items:(j.settings.items||[]).map(x=>({...x})),fixed:(j.settings.fixed||[]).map(x=>({...x}))}}
+ if(j.settings&&!S.add1&&!q['settings/main']&&!saveSet.t){for(const [id,n] of [['offal','牛雜'],['soup','牛肉湯']])if(!S.items.some(x=>x.n===n))S.items.push({id,n,c:0,p:0});S.add1=true;saveSet()}
  showName();
  const nd={...(j.days||{})};
  for(const k in q)if(k.startsWith('days/'))nd[k.slice(5)]=q[k];
@@ -346,7 +347,7 @@ function renderPos(){const dt=posDate();const s=dayStats(dt);
  $('#editBan').hidden=!editing;$('#backBan').hidden=!!editing||!back;
  if(editing)$('#editTxt').textContent=`正在修改 ${md(editing.date)} ${hm(editing.at)} 那筆`;
  if(back)$('#backTxt').textContent=`補記到 ${md(back)}`;
- $('#items').innerHTML=S.items.map(it=>`<button class="it${cart.lines.some(l=>l.id===it.id)?' in':''}" data-it="${esc(it.id)}">${esc(it.n)}<small>${it.p?'$'+it.p+'／斤':'未設售價'}</small></button>`).join('');
+ $('#items').innerHTML=S.items.map(it=>`<button class="it${cart.lines.some(l=>l.id===it.id)?' in':''}" data-it="${esc(it.id)}">${esc(it.n)}<small>${it.p?'$'+it.p+'／斤':'自行計價'}</small></button>`).join('');
  const L=txList(dt).map((t,i)=>[t,i+1]).reverse().slice(0,3);
  $('#recent').innerHTML=L.length?L.map(([t,i])=>txRow(t,i,false)).join(''):'<p class="empty">還沒有交易</p>';
  $('#seeAll').textContent=dt===today()?'看今天全部明細 ›':`看 ${md(dt)} 全部明細 ›`;
@@ -355,7 +356,7 @@ function fld(k,i,v,unit,ph){const on=act.k===k&&(k==='tot'||act.i===i);const e=v
  return `<button class="fld${on?' act':''}${e?' ph':''}" data-k="${k}"${i!=null?` data-i="${i}"`:''}>${e?ph:(unit==='$'?'$'+Number(v).toLocaleString('zh-TW'):esc(v)+'<u>斤</u>')}</button>`}
 function renderCart(){
  $('#cartHead').hidden=!cart.lines.length;
- $('#cart').innerHTML=cart.lines.map((l,i)=>`<div class="cl"><span class="nm">${esc(l.n)}<small>${l.p?'$'+l.p+'／斤':'未設售價'}</small></span>${fld('kg',i,l.kg,'斤','台斤')}${fld('m',i,l.m,'$','金額')}<button class="x" data-rm="${i}" aria-label="移除 ${esc(l.n)}">✕</button></div>`).join('');
+ $('#cart').innerHTML=cart.lines.map((l,i)=>`<div class="cl"><span class="nm">${esc(l.n)}<small>${l.p?'$'+l.p+'／斤':'自行計價'}</small></span>${l.p?fld('kg',i,l.kg,'斤','台斤'):'<span class="note" style="text-align:center">—</span>'}${fld('m',i,l.m,'$','金額')}<button class="x" data-rm="${i}" aria-label="移除 ${esc(l.n)}">✕</button></div>`).join('');
  const t=$('#tot');t.outerHTML=fld('tot',null,cart.tot,'$','輸入金額').replace('class="fld','id="tot" class="fld tot');
  const sub=cart.lines.reduce((a,l)=>a+num(l.m),0);
  $('#totHint').textContent=cart.totM&&sub&&Math.round(sub)!==num(cart.tot)?`小計 ${money(sub)}`:cart.lines.length?'自動加總':'';
@@ -419,7 +420,7 @@ function renderList(){$('#dDate').value=lcur;const s=dayStats(lcur);
  $('#backBtn').hidden=lcur===today();$('#backBtn').textContent=`＋ 補記一筆到 ${md(lcur)}`;
  $('#legacy').hidden=!s.legacy;$('#legacy').textContent=s.legacy?`這天另有舊版畫面記的銷售 ${money(s.legacy)}，已算進營業額。`:'';
  const d=days[lcur];const items=d&&d.items?d.items:S.items;
- $('#rowsB').innerHTML=items.map(it=>{const r=(d&&d.rows&&d.rows[it.id])||{};
+ $('#rowsB').innerHTML=items.filter(it=>it.p||it.c).map(it=>{const r=(d&&d.rows&&d.rows[it.id])||{};
   return `<div class="row" data-id="${esc(it.id)}"><div class="nm">${esc(it.n)}<small>${it.c?'$'+it.c+'／斤':'<span class="warn">未設定成本</span>'}</small><div class="amt" data-a></div></div><input type="number" inputmode="decimal" step="0.1" min="0" value="${r.b??''}" placeholder="斤" aria-label="${esc(it.n)} 進貨台斤"></div>`}).join('');
  $('#buyBox').open=items.some(it=>d&&d.rows&&d.rows[it.id]&&num(d.rows[it.id].b)>0);
  $('#misc').value=d&&d.misc!=null&&d.misc!==''?d.misc:'';$('#miscNote').value=d?d.miscNote||'':'';$('#note').value=d?d.note||'':'';
@@ -467,7 +468,7 @@ function renderRep(){const{s,e,lbl}=range();$('#pLbl').textContent=lbl;
  $('#bars').innerHTML=rows.length?rows.map(([dt,v])=>`<div class="bar"><span>${md(dt).replace('（','<small>（').replace('）','）</small>')}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><span>${money(v)}</span></div>`).join(''):'<p class="empty">這段期間還沒有記帳資料</p>';
  const ks=Object.keys(per).filter(k=>per[k].kg||per[k].b||per[k].rev);
  $('#itab').innerHTML=ks.length?`<thead><tr><th>品項</th><th>賣出(斤)*</th><th>進貨(斤)</th><th>營業額</th><th>毛利</th></tr></thead><tbody>`+
-  ks.sort((a,b)=>per[b].rev-per[a].rev).map(k=>{const p=per[k];return `<tr><td>${esc(k)}</td><td>${+p.kg.toFixed(1)}</td><td>${+p.b.toFixed(1)}</td><td>${money(p.rev)}</td><td>${money(p.gm)}</td></tr>`}).join('')+'</tbody>':'';
+  ks.sort((a,b)=>per[b].rev-per[a].rev).map(k=>{const p=per[k];return `<tr><td>${esc(k)}</td><td>${p.kg?+p.kg.toFixed(1):'—'}</td><td>${+p.b.toFixed(1)}</td><td>${money(p.rev)}</td><td>${p.kg||p.b?money(p.gm):'—'}</td></tr>`}).join('')+'</tbody>':'';
  $('#knote').hidden=!ks.length}
 for(const b of $$('.seg .btn'))b.onclick=()=>{mode=b.dataset.m;for(const x of $$('.seg .btn'))x.classList.toggle('on',x===b);renderRep()};
 $('#pPrev').onclick=()=>{const a=pd(anchor);mode==='week'?a.setDate(a.getDate()-7):a.setMonth(a.getMonth()-1,1);anchor=ds(a);renderRep()};
@@ -483,7 +484,7 @@ function renderSet(){const dis=setReady?'':'disabled';
  $('#plist').innerHTML=S.items.map((it,i)=>`<div class="prow" data-i="${i}"><input type="text" data-f="n" value="${esc(it.n)}" aria-label="品項名稱" ${dis}><input type="number" inputmode="numeric" data-f="c" value="${it.c||''}" placeholder="0" aria-label="進貨價" ${dis}><input type="number" inputmode="numeric" data-f="p" value="${it.p||''}" placeholder="0" aria-label="售價" ${dis}><button class="btn del" data-del="${i}" ${dis}>刪除</button></div>`).join('');
  $('#flist').innerHTML=S.fixed.map((f,i)=>`<div class="frow" data-i="${i}"><input type="text" data-f="n" value="${esc(f.n)}" aria-label="支出名稱" ${dis}><input type="number" inputmode="numeric" data-f="a" value="${f.a||''}" placeholder="每月金額" ${dis}><button class="btn del" data-fdel="${i}" ${dis}>刪除</button></div>`).join('');
  $('#addItem').disabled=$('#addFix').disabled=!setReady}
-function saveSet(){clearTimeout(saveSet.t);saveSet.t=setTimeout(()=>{saveSet.t=0;save('settings/main',{name:S.name||'',items:S.items,fixed:S.fixed,at:Date.now()})},800)}
+function saveSet(){clearTimeout(saveSet.t);saveSet.t=setTimeout(()=>{saveSet.t=0;save('settings/main',{name:S.name||'',add1:!!S.add1,items:S.items,fixed:S.fixed,at:Date.now()})},800)}
 $('#api2Go').onclick=()=>{const u=$('#api2').value.trim();if(!okUrl(u)){$('#api2Err').textContent='網址格式不對';return}location.hash='k='+encodeURIComponent(u);location.reload()};
 $('#nameIn').addEventListener('input',e=>{S.name=e.target.value.trim();showName();saveSet()});
 $('#set').addEventListener('input',e=>{if(e.target.id==='nameIn')return;const r=e.target.closest('.prow,.frow');if(!r)return;const f=e.target.dataset.f;

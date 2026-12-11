@@ -22,8 +22,11 @@ const DEFAULT_SETTINGS = {
     { id: 'tripe', n: '牛肚', c: 162, p: 320 },
     { id: 'tendon', n: '牛筋', c: 150, p: 320 },
     { id: 'ribless', n: '無骨牛小排', c: 560, p: 930 },
-    { id: 'ribbone', n: '帶骨牛小排', c: 390, p: 600 }
+    { id: 'ribbone', n: '帶骨牛小排', c: 390, p: 600 },
+    { id: 'offal', n: '牛雜', c: 0, p: 0 },
+    { id: 'soup', n: '牛肉湯', c: 0, p: 0 }
   ],
+  add1: true,
   fixed: [
     { n: '攤位租金', a: 0 }, { n: '水費', a: 0 }, { n: '電費', a: 0 }, { n: '清潔費', a: 0 }
   ]
