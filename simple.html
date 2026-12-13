@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="二哥簡易帳">
+<meta name="theme-color" content="#8e1b1b">
+<title>二哥簡易記帳</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%238e1b1b'/%3E%3Ctext x='50' y='70' font-size='60' text-anchor='middle' fill='%23e8b100' font-family='sans-serif' font-weight='900'%3E帳%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151112);--ink:light-dark(#1d1414,#f3ecea);--mut:light-dark(#6e5f5d,#b6a8a5);--red:light-dark(#8e1b1b,#6d1414);--red2:light-dark(#b3261e,#e26a5f);--acc:#e8b100;--line:light-dark(#eadedc,#3a2e2e);--card:light-dark(#faf6f5,#1f1819);--ok:light-dark(#1d6b3a,#7fd39b);--hi:light-dark(#fff6d6,#3a3115)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+header{background:var(--red);color:#fff;padding:12px max(4vw,14px) 0}
+h1{margin:0;font-size:20px;font-weight:900}
+h1 span{font-size:16px;font-weight:700;color:var(--acc);margin-left:8px}
+nav{display:flex;gap:2px;margin-top:6px}
+nav button{flex:1;background:transparent;color:#fff;border:0;border-bottom:4px solid transparent;font:700 17px "Noto Sans TC",system-ui,sans-serif;padding:8px 0;min-height:46px;cursor:pointer;opacity:.75}
+nav button.on{opacity:1;border-color:var(--acc)}
+main{max-width:620px;margin:0 auto;padding:0 max(4vw,14px) 60px}
+.top{background:var(--red);color:#fff;margin:0 calc(-1*max(4vw,14px));padding:10px max(4vw,14px) 14px}
+.dbar{display:flex;align-items:center;gap:8px}
+.dbar input{flex:1;font:700 18px "Noto Sans TC",system-ui,sans-serif;padding:8px;border-radius:8px;border:0;min-height:48px;background:rgba(255,255,255,.15);color:#fff;color-scheme:dark}
+.ib{min-width:48px;min-height:48px;border-radius:8px;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:22px;cursor:pointer}
+.dlbl{font-size:14px;opacity:.85;margin-top:6px}
+.dlbl b{color:var(--acc)}
+.tots{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:6px}
+.tots div{font-size:14px;opacity:.9}.tots b{display:block;font-size:clamp(26px,8vw,34px);font-weight:900;line-height:1.15;opacity:1;white-space:nowrap}
+.grp{font-size:15px;font-weight:900;color:var(--mut);margin:18px 0 4px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 46%;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.f label{font-size:20px;font-weight:700}
+.f input{width:100%;font:700 24px "Noto Sans TC",system-ui,sans-serif;padding:6px 12px;min-height:56px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.f input:focus{outline:none;border-color:var(--acc);background:var(--hi)}
+.f input:disabled{opacity:.5}
+.go{width:100%;min-height:60px;margin-top:18px;border-radius:12px;border:0;background:var(--red2);color:#fff;font:900 22px "Noto Sans TC",system-ui,sans-serif;cursor:pointer}
+.st{font-size:14px;color:var(--mut);margin:8px 0 0;min-height:20px;text-align:center}
+.warn{color:var(--red2)}
+.btn{min-height:46px;padding:0 16px;border-radius:8px;border:1.5px solid var(--red2);background:transparent;color:var(--red2);font:700 16px "Noto Sans TC",system-ui,sans-serif;cursor:pointer}
+.btn.solid{background:var(--red2);color:#fff}
+.btn.del{border-color:var(--line);color:var(--mut);padding:0 8px;font-size:14px}
+.btn.del.arm{border-color:var(--red2);color:#fff;background:var(--red2)}
+.seg{display:flex;gap:6px;margin-top:16px}.seg .btn{flex:1}.seg .btn.on{background:var(--red2);color:#fff}
+.per{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-weight:700;font-size:18px}
+.per .ib{background:var(--card);color:var(--ink)}
+.hero{background:var(--card);border-radius:12px;padding:16px;margin-top:12px}
+.hero .lbl{font-size:15px;color:var(--mut)}
+.hero .v{font-size:clamp(36px,11vw,50px);font-weight:900;line-height:1.1;white-space:nowrap}
+.eq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin-top:10px;font-size:16px}
+.eq span:nth-child(even){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.eq .s{color:var(--mut);font-size:14px;padding-left:1em}
+.eq .t{border-top:1px solid var(--line);padding-top:4px;font-weight:700}
+h2{font-size:19px;font-weight:900;margin:22px 0 4px}
+.note{font-size:13px;color:var(--mut);margin:4px 0}
+.chart{position:relative;margin-top:6px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ax{fill:var(--mut);font:20px "Noto Sans TC",system-ui,sans-serif}
+.chart .bar{fill:var(--red2)}
+.chart .bar.sel{fill:var(--acc)}
+.chart .hit{fill:transparent;cursor:pointer}
+.chart .avg{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:4 4}
+.tip{position:absolute;top:0;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px;line-height:1.4;white-space:nowrap;pointer-events:none;z-index:3}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+th,td{padding:9px 3px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--mut);font-weight:500}th:first-child,td:first-child{text-align:left}
+td.neg{color:var(--red2)}
+tr.go2{cursor:pointer}
+.scroll{overflow-x:auto}
+.empty{color:var(--mut);padding:20px 0;text-align:center}
+.setup{padding:24px 0}
+input[type=text],input[type=password],input[type=number].s{width:100%;font:500 17px "Noto Sans TC",system-ui,sans-serif;padding:8px 10px;min-height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=number].s{text-align:right}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 110px 52px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.share{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.toast{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:20;background:var(--ok);color:#fff;border-radius:12px;padding:12px 18px;font-weight:700;font-size:17px;box-shadow:0 6px 24px rgba(0,0,0,.25);pointer-events:none}
+.toast.warn{background:var(--red2)}
+[hidden]{display:none!important}
+</style></head><body>
+<header><h1>二哥簡易記帳<span id="bookName"></span></h1>
+<nav><button data-t="rec" class="on">記帳</button><button data-t="rep">報表</button><button data-t="set">🔒 設定</button></nav></header>
+<main>
+<section id="setup" class="setup" hidden>
+ <h2>還沒連上帳本</h2>
+ <p>請用 Vic 傳給你的連結打開這個網頁，就會自動連上。</p>
+ <p class="note">如果你是 Vic，請把「簡易記帳」那份 Google 試算表的網頁應用程式網址貼在下面（https://script.google.com/ 開頭）。</p>
+ <input type="text" id="apiIn" placeholder="https://script.google.com/macros/s/.../exec">
+ <button class="btn solid" id="apiGo" style="margin-top:8px">連上帳本</button>
+ <p class="st warn" id="apiErr"></p>
+</section>
+
+<section id="rec">
+ <div class="top">
+  <div class="dbar"><button class="ib" id="dPrev" aria-label="前一天">‹</button><input type="date" id="dDate"><button class="ib" id="dNext" aria-label="後一天">›</button></div>
+  <div class="dlbl" id="dLbl"></div>
+  <div class="tots"><div>今日營收<b id="tRev">$0</b></div><div>今日結餘<b id="tNet">$0</b></div></div>
+ </div>
+ <div class="grp">收入</div>
+ <div class="f"><label for="am">上午市營收</label><input type="number" id="am" inputmode="numeric" placeholder="0"></div>
+ <div class="f"><label for="pm">下午市營收</label><input type="number" id="pm" inputmode="numeric" placeholder="0"></div>
+ <div class="grp">支出</div>
+ <div class="f"><label for="buy">貨款支出</label><input type="number" id="buy" inputmode="numeric" placeholder="0"></div>
+ <div class="f"><label for="misc">雜項支出</label><input type="number" id="misc" inputmode="numeric" placeholder="0"></div>
+ <button class="go" id="saveBtn">儲存</button>
+ <p class="st" id="st"></p>
+</section>
+
+<section id="rep" hidden>
+ <div class="seg"><button class="btn on" data-m="week">每週</button><button class="btn" data-m="month">每月</button></div>
+ <div class="per"><button class="ib" id="pPrev" aria-label="上一期">‹</button><span id="pLbl"></span><button class="ib" id="pNext" aria-label="下一期">›</button></div>
+ <div class="hero"><div class="lbl" id="hLbl"></div><div class="v" id="hVal"></div><div class="eq" id="eq"></div></div>
+ <h2>每日營業額趨勢</h2>
+ <p class="note" id="cNote">點長條可以看當天的上午、下午金額。虛線是這段期間有營業日子的平均。</p>
+ <div class="chart" id="chart"></div>
+ <h2>每日明細</h2>
+ <p class="note">點一列可以跳到那天修改。</p>
+ <div class="scroll"><table id="dtab"></table></div>
+</section>
+
+<section id="lock" class="setup" hidden>
+ <h2>管理者設定</h2>
+ <p class="note">固定支出、攤位名稱和分享連結都在這裡，需要密碼才能進入。</p>
+ <input type="password" id="pwIn" inputmode="numeric" placeholder="請輸入密碼" autocomplete="off">
+ <button class="btn solid" id="pwGo" style="margin-top:8px">進入</button> <span class="st warn" id="pwErr"></span>
+</section>
+<section id="set" hidden>
+ <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" id="lockBtn">🔒 離開並上鎖</button></div>
+ <h2>攤位名稱</h2>
+ <p class="note">名稱會顯示在最上面，避免記錯本。</p>
+ <input type="text" id="nameIn" placeholder="例如：東門攤">
+ <h2>每月固定支出</h2>
+ <p class="note">攤位費、房租、水電等每月都要付的錢，會在「每月」報表扣掉，算出淨收入。每週報表不扣。</p>
+ <div id="flist"></div>
+ <button class="btn" id="addFix" style="margin-top:10px">＋ 新增固定支出</button>
+ <p class="st" id="sStatus" style="text-align:left"></p>
+ <h2>分享給家人</h2>
+ <p class="note">把這個連結用 LINE 傳給家人，他們點開就會連到同一本帳。連結請只給家人。</p>
+ <div class="share"><button class="btn solid" id="shareBtn">傳連結給家人</button><button class="btn" id="copyBtn">複製連結</button></div>
+ <p class="st" id="shareSt" style="text-align:left"></p>
+ <h2>帳本</h2>
+ <div id="booksBox" hidden><p class="note">這支手機開過的帳本，點一下切換：</p><div class="share" id="books"></div></div>
+ <details style="margin-top:10px"><summary class="note" style="cursor:pointer">＋ 連上另一個攤位的帳本</summary>
+ <p class="note">貼上那個攤位「簡易記帳」試算表的網頁應用程式網址。</p>
+ <input type="text" id="api2" placeholder="https://script.google.com/macros/s/.../exec">
+ <button class="btn" id="api2Go" style="margin-top:8px">連上</button> <span class="st warn" id="api2Err"></span></details>
+</section>
+</main>
+<div class="toast" id="toast" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const today=()=>ds(new Date());
+const num=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
+const money=v=>(v<0?'-$':'$')+Math.round(Math.abs(v)).toLocaleString('zh-TW');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WK=['日','一','二','三','四','五','六'];
+const md=s=>{const d=pd(s);return `${d.getMonth()+1}/${d.getDate()}（${WK[d.getDay()]}）`};
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const okUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u||'');
+const F=['am','pm','buy','misc'];
+const DEF={name:'',fixed:[{n:'攤位租金',a:0},{n:'水費',a:0},{n:'電費',a:0},{n:'清潔費',a:0}]};
+
+/* ---------- 哪一本帳 ---------- */
+let API=null;
+{const m=location.hash.match(/k=([^&]+)/);const h=m?decodeURIComponent(m[1]):null;
+ if(okUrl(h)){API=h;LS.set('simple_api',API)}else if(okUrl(LS.get('simple_api')))API=LS.get('simple_api')}
+const shareLink=()=>location.origin+location.pathname+'#k='+encodeURIComponent(API);
+const TAG=API?API.slice(-30):'none';
+const cache=LS.get('simple_cache_'+TAG)||{};
+let S=cache.settings||JSON.parse(JSON.stringify(DEF)),days=cache.days||{},ready=!!cache.days,netMsg='',wrongGs=false;
+let cur=today(),mode='week',anchor=today(),sel=null,visibleSince=today();
+const saveCache=()=>LS.set('simple_cache_'+TAG,{settings:S,days});
+
+/* ---------- 存到 Google 試算表：變更排隊，一筆一筆送 ---------- */
+const q=LS.get('simple_pending_'+TAG)||{};
+const persistQ=()=>LS.set('simple_pending_'+TAG,q);
+for(const k in q)if(k.startsWith('sday/'))days[k.slice(5)]=q[k];
+function save(path,obj){q[path]=obj;persistQ();saveCache();syncSt();pump()}
+let running=false;
+async function pump(){if(running||!API)return;running=true;
+ for(;;){const k=Object.keys(q)[0];if(!k)break;const obj=q[k];let res='net';
+  if(k==='sset')$('#sStatus').textContent='儲存中…';
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({path:k,data:obj})});
+   const j=await r.json();res=j.ok?'ok':j.err==='bad path'?'wrong':'bad'}catch(e){}
+  if(res==='wrong'){wrongGs=true;running=false;syncSt();return}
+  if(res==='net'){running=false;syncSt(true);setTimeout(pump,8000);return}
+  if(q[k]===obj){delete q[k];persistQ()}
+  if(k==='sset')$('#sStatus').textContent=res==='ok'?'已儲存 ✓':'儲存失敗，請重新整理再試';
+  syncSt()}
+ running=false;syncSt()}
+function syncSt(fail){const n=Object.keys(q).filter(k=>k!=='sset').length;
+ $('#st').textContent=wrongGs?'⚠ 這個連結是收銀版的帳本，簡易記帳要用另一份試算表（請 Vic 照設定教學建立）':n?(fail?'網路不穩，已先記在手機，會自動補存到雲端':'儲存中…'):(netMsg||(ready?'全部已存到雲端 ✓':''));
+ $('#st').classList.toggle('warn',wrongGs||!!(n&&fail))}
+
+async function load(first){
+ let j;try{const r=await fetch(API+'?t='+Date.now());j=await r.json()}
+ catch(e){if(first){netMsg=ready?'目前連不上雲端，先顯示上次的資料；新記的會先存在手機':'連不上雲端，請檢查網路後重新打開頁面';syncSt()}return}
+ netMsg='';wrongGs=!j.simple;if(wrongGs){syncSt();return}
+ if(j.settings&&!q['sset']&&!saveSet.t)S={name:j.settings.name||'',fixed:(j.settings.fixed||[]).map(x=>({...x}))};
+ const nd={...(j.days||{})};
+ for(const k in q)if(k.startsWith('sday/'))nd[k.slice(5)]=q[k];
+ if(edit.t&&days[cur])nd[cur]=days[cur];
+ const first2=!ready;days=nd;ready=true;saveCache();syncSt();showName();
+ const typing=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('main input');
+ if(!$('#rec').hidden&&(!typing||first2))renderRec();
+ if(!$('#rep').hidden)renderRep();
+ if(!$('#set').hidden&&(!typing||first2))renderSet()}
+
+/* ---------- 記帳 ---------- */
+function dayOf(dt){const d=days[dt]||{};const am=num(d.am),pm=num(d.pm),buy=num(d.buy),misc=num(d.misc);return{am,pm,buy,misc,rev:am+pm,net:am+pm-buy-misc}}
+function renderTots(){const c=dayOf(cur);$('#tRev').textContent=money(c.rev);$('#tNet').textContent=money(c.net)}
+function renderRec(){$('#dDate').value=cur;$('#dNext').disabled=cur>=today();
+ const t=today();$('#dLbl').innerHTML=cur===t?`<b>今天</b>　${md(cur)}`:`${md(cur)}　<b>不是今天</b>（補記或修改舊帳）`;
+ const d=days[cur]||{};for(const f of F){const el=$('#'+f);el.value=d[f]?d[f]:'';el.disabled=!ready}
+ renderTots()}
+function edit(){if(!ready)return;const o={};for(const f of F)o[f]=num($('#'+f).value);days[cur]=o;renderTots();
+ clearTimeout(edit.t);edit.t=setTimeout(flush,1200)}
+function flush(){if(!edit.t)return;clearTimeout(edit.t);edit.t=0;save('sday/'+cur,days[cur]||{am:0,pm:0,buy:0,misc:0})}
+for(const f of F){$('#'+f).addEventListener('input',edit);$('#'+f).addEventListener('keydown',e=>{if(e.key==='Enter'){const i=F.indexOf(f);if(i<F.length-1)$('#'+F[i+1]).focus();else e.target.blur()}})}
+function goDay(dt){flush();cur=dt>today()?today():dt;renderRec()}
+$('#dPrev').onclick=()=>goDay(addD(cur,-1));
+$('#dNext').onclick=()=>goDay(addD(cur,1));
+$('#dDate').onchange=e=>{if(e.target.value)goDay(e.target.value)};
+$('#saveBtn').onclick=()=>{if(!ready)return;if(!edit.t)edit();flush();document.activeElement.blur();const c=dayOf(cur);toast(`已儲存 ${md(cur)}　結餘 ${money(c.net)}`)};
+function toast(m,k){const el=$('#toast');el.className='toast'+(k?' warn':'');el.textContent=m;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2200)}
+
+/* ---------- 報表 ---------- */
+function range(){const a=pd(anchor);let s,e,lbl;
+ if(mode==='week'){const off=(a.getDay()+6)%7;s=new Date(a);s.setDate(a.getDate()-off);e=new Date(s);e.setDate(s.getDate()+6);lbl=`${s.getMonth()+1}/${s.getDate()} – ${e.getMonth()+1}/${e.getDate()}`}
+ else{s=new Date(a.getFullYear(),a.getMonth(),1);e=new Date(a.getFullYear(),a.getMonth()+1,0);lbl=`${a.getFullYear()} 年 ${a.getMonth()+1} 月`}
+ return{s:ds(s),e:ds(e),lbl}}
+function renderRep(){const{s,e,lbl}=range();$('#pLbl').textContent=lbl;
+ const all=[];let am=0,pm=0,buy=0,misc=0,nd=0;
+ for(let dt=s;dt<=e;dt=addD(dt,1)){const c=dayOf(dt);all.push([dt,c]);am+=c.am;pm+=c.pm;buy+=c.buy;misc+=c.misc;if(c.rev)nd++}
+ const rev=am+pm,fixed=mode==='month'?S.fixed.reduce((x,f)=>x+num(f.a),0):0,net=rev-buy-misc-fixed;
+ $('#hLbl').textContent=mode==='month'?'本月淨收入（已扣固定支出）':'本週結餘';
+ $('#hVal').textContent=money(net);$('#hVal').style.color=net<0?'var(--red2)':'';
+ $('#eq').innerHTML=`<span>營業額（${nd} 天）</span><span>${money(rev)}</span><span class="s">上午市</span><span class="s">${money(am)}</span><span class="s">下午市</span><span class="s">${money(pm)}</span>`+
+  `<span>− 貨款支出</span><span>${money(buy)}</span><span>− 雜項支出</span><span>${money(misc)}</span>`+
+  (mode==='month'?`<span>− 每月固定支出</span><span>${money(fixed)}</span>`:'')+
+  `<span class="t">${mode==='month'?'淨收入':'結餘'}</span><span class="t">${money(net)}</span>`;
+ sel=null;drawChart(all,nd?rev/nd:0);
+ const rows=all.filter(([,c])=>c.rev||c.buy||c.misc);
+ $('#dtab').innerHTML=rows.length?`<thead><tr><th>日期</th><th>上午</th><th>下午</th><th>營收</th><th>支出</th><th>結餘</th></tr></thead><tbody>`+
+  rows.map(([dt,c])=>`<tr class="go2" data-d="${dt}"><td>${pd(dt).getMonth()+1}/${pd(dt).getDate()} <small style="color:var(--mut)">${WK[pd(dt).getDay()]}</small></td><td>${money(c.am)}</td><td>${money(c.pm)}</td><td><b>${money(c.rev)}</b></td><td>${money(c.buy+c.misc)}</td><td class="${c.net<0?'neg':''}">${money(c.net)}</td></tr>`).join('')+'</tbody>':'';
+ if(!rows.length)$('#dtab').innerHTML='<tr><td class="empty" style="text-align:center">這段期間還沒有記帳資料</td></tr>'}
+function nice(m){if(m<=0)return 1000;const p=Math.pow(10,Math.floor(Math.log10(m)));for(const k of [1,2,2.5,5,10])if(k*p>=m)return k*p}
+function drawChart(all,avg){const W=600,H=260,L=64,R=8,T=14,B=36,n=all.length;
+ const mx=nice(Math.max(0,...all.map(([,c])=>c.rev)));const pw=W-L-R,ph=H-T-B,bw=pw/n,gap=Math.max(2,bw*.25);
+ const y=v=>T+ph-(v/mx)*ph;let g='';
+ for(let i=0;i<=4;i++){const v=mx*i/4,yy=y(v);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}"/><text class="ax" x="${L-6}" y="${yy+7}" text-anchor="end">${v>=10000?(v/10000)+'萬':Math.round(v).toLocaleString('zh-TW')}</text>`}
+ const step=n>10?5:1;
+ all.forEach(([dt,c],i)=>{const x=L+i*bw,d=pd(dt);
+  if(c.rev>0){const h=Math.max(2,ph*c.rev/mx),r=Math.min(4,(bw-gap)/2,h);const x0=x+gap/2,w=bw-gap,y0=T+ph-h;
+   g+=`<path class="bar${sel===i?' sel':''}" d="M${x0},${T+ph}V${y0+r}Q${x0},${y0} ${x0+r},${y0}H${x0+w-r}Q${x0+w},${y0} ${x0+w},${y0+r}V${T+ph}Z"/>`}
+  if(n<=10||d.getDate()===1||(d.getDate())%step===0)g+=`<text class="ax" x="${x+bw/2}" y="${H-6}" text-anchor="middle">${n<=10?WK[d.getDay()]:d.getDate()}</text>`;
+  g+=`<rect class="hit" data-i="${i}" x="${x}" y="${T}" width="${bw}" height="${ph+B}"/>`});
+ if(avg>0)g+=`<line class="avg" x1="${L}" x2="${W-R}" y1="${y(avg)}" y2="${y(avg)}"/>`;
+ $('#chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="每日營業額長條圖">${g}</svg><div class="tip" hidden></div>`;
+ const svg=$('#chart svg'),tip=$('#chart .tip');
+ const show=i=>{sel=i;const [dt,c]=all[i];
+  drawChart(all,avg);const t=$('#chart .tip');const box=$('#chart').getBoundingClientRect();
+  const cx=(L+i*bw+bw/2)/W*box.width;t.style.left=Math.min(Math.max(cx,80),box.width-80)+'px';
+  t.innerHTML=`<b>${md(dt)}</b><br>營業額 ${money(c.rev)}<br>上午 ${money(c.am)}・下午 ${money(c.pm)}`+(avg>0?`<br><small>平均 ${money(avg)}</small>`:'');t.style.top='-8px';t.hidden=false};
+ svg.addEventListener('click',e=>{const h=e.target.closest('.hit');if(!h)return;const i=+h.dataset.i;if(sel===i){sel=null;drawChart(all,avg)}else show(i)})}
+for(const b of $$('.seg .btn'))b.onclick=()=>{mode=b.dataset.m;for(const x of $$('.seg .btn'))x.classList.toggle('on',x===b);renderRep()};
+$('#pPrev').onclick=()=>{const a=pd(anchor);mode==='week'?a.setDate(a.getDate()-7):a.setMonth(a.getMonth()-1,1);anchor=ds(a);renderRep()};
+$('#pNext').onclick=()=>{const a=pd(anchor);mode==='week'?a.setDate(a.getDate()+7):a.setMonth(a.getMonth()+1,1);anchor=ds(a);renderRep()};
+$('#dtab').addEventListener('click',e=>{const r=e.target.closest('tr[data-d]');if(!r)return;cur=r.dataset.d;tab('rec')});
+
+/* ---------- 設定 ---------- */
+function showName(){const n=S.name||'';$('#bookName').textContent=n?'｜'+n:'';document.title=n?n+'｜二哥簡易記帳':'二哥簡易記帳';
+ if(API){const bk=LS.get('simple_books')||{};bk[API]=n||bk[API]||'未命名帳本';LS.set('simple_books',bk);
+  const ks=Object.keys(bk);$('#booksBox').hidden=ks.length<2;
+  $('#books').innerHTML=ks.map(u=>u===API?`<span class="btn solid" style="display:inline-flex;align-items:center">${esc(bk[u])}（目前）</span>`:`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(location.pathname+'#k='+encodeURIComponent(u))}" onclick="setTimeout(()=>location.reload(),0)">${esc(bk[u])}</a>`).join('')}}
+function renderSet(){const dis=ready?'':'disabled';
+ if(document.activeElement!==$('#nameIn'))$('#nameIn').value=S.name||'';$('#nameIn').disabled=!ready;
+ $('#flist').innerHTML=S.fixed.map((f,i)=>`<div class="frow" data-i="${i}"><input type="text" data-f="n" value="${esc(f.n)}" aria-label="支出名稱" ${dis}><input class="s" type="number" inputmode="numeric" data-f="a" value="${f.a||''}" placeholder="每月金額" ${dis}><button class="btn del" data-fdel="${i}" ${dis}>刪除</button></div>`).join('');
+ $('#addFix').disabled=!ready}
+function saveSet(){clearTimeout(saveSet.t);saveSet.t=setTimeout(()=>{saveSet.t=0;save('sset',{name:S.name||'',fixed:S.fixed})},800)}
+$('#nameIn').addEventListener('input',e=>{S.name=e.target.value.trim();showName();saveSet()});
+$('#flist').addEventListener('input',e=>{const r=e.target.closest('.frow');if(!r)return;const f=e.target.dataset.f;S.fixed[r.dataset.i][f]=f==='n'?e.target.value:num(e.target.value);saveSet()});
+$('#flist').addEventListener('click',e=>{const b=e.target.closest('[data-fdel]');if(!b)return;
+ if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='確定?';setTimeout(()=>{b.classList.remove('arm');b.textContent='刪除'},3000);return}
+ S.fixed.splice(+b.dataset.fdel,1);renderSet();saveSet()});
+$('#addFix').onclick=()=>{S.fixed.push({n:'新支出',a:0});renderSet();saveSet()};
+$('#api2Go').onclick=()=>{const u=$('#api2').value.trim();if(!okUrl(u)){$('#api2Err').textContent='網址格式不對';return}location.hash='k='+encodeURIComponent(u);location.reload()};
+$('#shareBtn').onclick=async()=>{const url=shareLink();
+ if(navigator.share){try{await navigator.share({title:'二哥簡易記帳',text:'點這個連結打開記帳本',url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ $('#copyBtn').click()};
+$('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(shareLink());$('#shareSt').textContent='已複製，貼到 LINE 傳給家人就可以了'}catch(e){$('#shareSt').textContent=shareLink()}};
+
+/* ---------- 分頁 ---------- */
+const ADMIN_PW='8888'; /* 只防誤按，不是真正的安全保護（程式碼是公開的） */
+let unlocked=sessionStorage.getItem('simple_admin')==='1';
+function tab(t){flush();for(const b of $$('nav button'))b.classList.toggle('on',b.dataset.t===t);
+ const sec=t==='set'&&!unlocked?'lock':t;
+ for(const s of ['rec','rep','set','lock'])$('#'+s).hidden=s!==sec;
+ if(sec==='lock'){$('#pwIn').value='';$('#pwErr').textContent='';setTimeout(()=>$('#pwIn').focus(),50)}
+ window.scrollTo(0,0);
+ if(sec==='rec')renderRec();if(sec==='rep')renderRep();if(sec==='set')renderSet()}
+for(const b of $$('nav button'))b.onclick=()=>tab(b.dataset.t);
+function tryPw(){if($('#pwIn').value===ADMIN_PW){unlocked=true;sessionStorage.setItem('simple_admin','1');tab('set')}else{$('#pwErr').textContent='密碼不對';$('#pwIn').value=''}}
+$('#pwGo').onclick=tryPw;$('#pwIn').addEventListener('keydown',e=>{if(e.key==='Enter')tryPw()});
+$('#lockBtn').onclick=()=>{unlocked=false;sessionStorage.removeItem('simple_admin');tab('rec')};
+window.addEventListener('pagehide',flush);
+
+/* ---------- 開始 ---------- */
+if(!API){
+ $('#setup').hidden=false;$('#rec').hidden=true;document.querySelector('nav').hidden=true;
+ $('#apiGo').onclick=()=>{const u=$('#apiIn').value.trim();
+  if(!okUrl(u)){$('#apiErr').textContent='網址看起來不對，要是 https://script.google.com/macros/s/…/exec 這種格式';return}
+  location.hash='k='+encodeURIComponent(u);location.reload()};
+}else{
+ if(location.hash.indexOf('k=')<0)history.replaceState(null,'',shareLink());
+ showName();renderRec();netMsg='連線中…';syncSt();
+ pump();load(true);
+ setInterval(()=>{if(document.visibilityState==='visible')load(false)},30000);
+ document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'){if(cur===visibleSince&&cur!==today()&&!edit.t){cur=today();if(!$('#rec').hidden)renderRec()}visibleSince=today();load(false)}
+  else flush()});
+}
+}
+</script></body></html>
